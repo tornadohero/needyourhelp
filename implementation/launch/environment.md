@@ -125,7 +125,11 @@ pnpm --filter @mentor/miniprogram typecheck   # tsc --noEmit
 ```bash
 # 0) 起服务
 pnpm prisma:migrate && pnpm prisma:seed
-pnpm --filter @mentor/api start:prod &            # 监听 3000
+pnpm dev:up                                      # 一键拉起 API(3000) + 管理台(3001)
+
+> `pnpm dev:up` 是幂等的：先检查 PostgreSQL 与端口，已在运行的服务不会重复启动；
+> API 需要 `apps/api/dist/main.js`（没有就先 `pnpm --filter @mentor/api build`）。
+> 日志在 `/tmp/mentor-api.log` 与 `/tmp/mentor-admin.log`。电脑重启后只需这一条命令。
 
 # 1) 探针
 curl -s http://127.0.0.1:3000/api/v1/health/ready
