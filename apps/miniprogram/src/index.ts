@@ -14,14 +14,7 @@ export { MemoryTokenStore, SessionManager } from './core/session';
 export type { SessionTokens } from './core/session';
 export { ROUTES } from './core/routes';
 
-export {
-  newBookingDraft,
-  slotOptions,
-  withChild,
-  withNote,
-  withService,
-  withSlot,
-} from './core/booking';
+export { newBookingDraft, withNote, withService } from './core/booking';
 export { describeChild } from './core/children';
 export { describeOrder, describeOrderDetail } from './core/order-view';
 export { describePaymentSession, describePaymentStatus, wechatPaymentParams } from './core/payment';

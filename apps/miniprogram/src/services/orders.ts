@@ -2,12 +2,11 @@ import type { MentorContext } from '../app-context';
 import { ROUTES, fillPath } from '../core/routes';
 import { appendPage, hasMore, initialList, nextPage } from '../core/paging';
 import type { ListState } from '../core/paging';
-import { bookingRequest, slotOptions } from '../core/booking';
-import type { BookingDraft, CreateOrderBody, SlotOptionView } from '../core/booking';
+import { bookingRequest } from '../core/booking';
+import type { BookingDraft, CreateOrderBody } from '../core/booking';
 import { describeOrder, describeOrderDetail, describeRefund } from '../core/order-view';
 import type { OrderDetailView, OrderRowView, RefundRowView } from '../core/order-view';
 import type {
-  AvailabilityListResponse,
   OrderListResponse,
   OrderResponse,
   RefundListResponse,
@@ -34,16 +33,6 @@ export interface OrderPage {
 }
 
 /** `GET /providers/:id/availability` — the windows a booking may choose from. */
-export async function bookableSlots(
-  context: MentorContext,
-  providerId: string,
-): Promise<SlotOptionView[]> {
-  const list = await context.client.get<AvailabilityListResponse>(
-    fillPath(ROUTES.providerAvailability, { id: providerId }),
-  );
-  return slotOptions(list.items);
-}
-
 /**
  * `POST /orders`.
  *

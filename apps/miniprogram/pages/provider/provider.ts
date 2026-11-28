@@ -3,7 +3,7 @@ import type { MentorContext } from '../../src/app-context';
 import { errorMessageOf } from '../../src/core/errors';
 import { loadProviderDetail } from '../../src/services/discovery';
 import { openConversationWithProvider } from '../../src/services/chat';
-import type { ProviderDetailView, ReviewRowView, SlotRowView } from '../../src/core/provider-view';
+import type { ProviderDetailView, ReviewRowView } from '../../src/core/provider-view';
 import { hideLoading, navigateTo, showLoading, showToast } from '../../src/platform/wechat';
 
 /**
@@ -19,7 +19,6 @@ interface ProviderData {
   error: string;
   provider: ProviderDetailView | null;
   reviews: ReviewRowView[];
-  slots: SlotRowView[];
   contacting: boolean;
 }
 
@@ -35,7 +34,6 @@ const pageOptions = {
     contacting: false,
     provider: null as ProviderDetailView | null,
     reviews: [] as ReviewRowView[],
-    slots: [] as SlotRowView[],
   },
 
   providerId: '',
@@ -53,8 +51,8 @@ const pageOptions = {
   async load(this: PageInstance, id: string): Promise<void> {
     this.setData({ loading: true, error: '' });
     try {
-      const { provider, reviews, slots } = await loadProviderDetail(ensureContext(), id);
-      this.setData({ loading: false, provider, reviews, slots });
+      const { provider, reviews } = await loadProviderDetail(ensureContext(), id);
+      this.setData({ loading: false, provider, reviews });
     } catch (error) {
       // NOT_FOUND and FORBIDDEN look the same to a client on purpose.
       this.setData({ loading: false, error: errorMessageOf(error), provider: null });

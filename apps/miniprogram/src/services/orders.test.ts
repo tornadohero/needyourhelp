@@ -1,17 +1,12 @@
-import type {
-  AvailabilitySlotResponse,
-  OrderResponse,
-  RefundResponse,
-} from '@mentor/api-contracts';
+import type { OrderResponse, RefundResponse } from '@mentor/api-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { ApiClient } from '../core/http';
 import type { Transport, TransportRequest } from '../core/http';
-import { bookingRequest, slotOptions, withService, withSlot } from '../core/booking';
+import { bookingRequest, withService } from '../core/booking';
 import type { BookingDraft } from '../core/booking';
 import { MemoryTokenStore, SessionManager } from '../core/session';
 import {
-  bookableSlots,
   canLoadMoreOrders,
   cancelOrder,
   createOrder,
@@ -43,21 +38,6 @@ function harness(answers: Answer[] = []) {
   store.set({ accessToken: 'access-1', refreshToken: 'refresh-1', expiresAt: 4_102_444_800 });
 
   return { context: { client, session }, calls };
-}
-
-function slot(id: string): AvailabilitySlotResponse {
-  // Relative to now: a fixture with a fixed calendar date expires one day,
-  // and an expired slot is correctly filtered out.
-  const startAt = new Date(Date.now() + Number(id) * 24 * 60 * 60_000 + 60 * 60_000);
-  const endAt = new Date(startAt.getTime() + 60 * 60_000);
-  return {
-    id,
-    providerId: 'provider-1',
-    startAt: startAt.toISOString(),
-    endAt: endAt.toISOString(),
-    recurrenceRule: null,
-    status: 'OPEN',
-  };
 }
 
 function order(id: string, status: OrderResponse['status'] = 'PENDING_PAYMENT'): OrderResponse {
@@ -103,20 +83,7 @@ function refund(): RefundResponse {
 }
 
 function draft(): BookingDraft {
-  let value = withService(
-    {
-      providerId: 'provider-1',
-      serviceId: null,
-      slotId: null,
-      startAt: null,
-      endAt: null,
-      childId: null,
-      note: '',
-    },
-    'service-1',
-  );
-  value = withSlot(value, slotOptions([slot('1')], new Date('2026-10-21T00:00:00.000Z'))[0]!);
-  return value;
+  return withService({ providerId: 'provider-1', serviceId: null, note: '' }, 'service-1');
 }
 
 describe('createOrder', () => {
@@ -149,19 +116,6 @@ describe('createOrder', () => {
     await createOrder(context, { ...draft(), note: '   ' });
 
     expect(String(calls[0]?.body)).not.toContain('note');
-  });
-});
-
-describe('bookableSlots', () => {
-  it('asks the provider’s public availability and offers what is open', async () => {
-    const { context, calls } = harness([
-      { status: 200, body: { data: { items: [slot('1')], total: 1 } } },
-    ]);
-
-    const options = await bookableSlots(context, 'provider-1');
-
-    expect(calls[0]?.url).toBe('https://api.example.com/api/v1/providers/provider-1/availability');
-    expect(options.map((option) => option.id)).toEqual(['1']);
   });
 });
 

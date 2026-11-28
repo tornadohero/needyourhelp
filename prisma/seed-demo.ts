@@ -257,6 +257,9 @@ async function main(): Promise<void> {
       }
     }
 
+    // A demo from weeks ago has only expired windows; keep it bookable.
+    await ensureFutureSlots(client);
+
     // -----------------------------------------------------------------------
     // 2. The personal side, for every account a real login created.
     // -----------------------------------------------------------------------
@@ -663,6 +666,34 @@ async function ensureTodayLesson(client: PrismaClient, userId: string): Promise<
       paidAt: hoursFromNow(-5),
     },
   });
+}
+
+/**
+ * Replenish future OPEN slots for demo mentors.
+ *
+ * A demo created weeks ago has only expired windows, so a fresh booking would
+ * always answer "no open slot". Idempotent: it only tops up when fewer than two
+ * future windows remain.
+ */
+async function ensureFutureSlots(client: PrismaClient): Promise<void> {
+  const providers = await client.providerProfile.findMany({
+    where: { publicName: { in: ['李老师', '王老师'] }, searchable: true },
+    select: { id: true, services: { select: { durationMinutes: true } } },
+  });
+
+  for (const provider of providers) {
+    const future = await client.availabilitySlot.count({
+      where: { providerId: provider.id, status: 'OPEN', startAt: { gt: new Date() } },
+    });
+    if (future >= 2) {
+      continue;
+    }
+
+    const duration = provider.services[0]?.durationMinutes ?? 60;
+    for (let index = 0; index < 3; index += 1) {
+      await createSlot(client, provider.id, hoursFromNow(24 + index * 26), duration, 'OPEN');
+    }
+  }
 }
 
 async function fillPersonalSide(

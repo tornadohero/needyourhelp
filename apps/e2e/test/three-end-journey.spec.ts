@@ -12,7 +12,6 @@ import {
   withDuration,
   withPriceYuan,
   withService,
-  withSlot,
   withSubjectCodes,
   withTitle,
 } from '@mentor/miniprogram';
@@ -151,12 +150,9 @@ describe('three-end journey: apply, approve, book, deliver, refund', () => {
     const parent = createEnd();
     await signIn(parent, 'parent');
 
-    // The window is the provider's own: the client never composes a time.
-    const slots = await ordersService.bookableSlots(parent, scenario.providerId!);
-    expect(slots.length, 'a published window to book').toBeGreaterThan(0);
-
-    let booking = withService(newBookingDraft(scenario.providerId!), scenario.serviceId!);
-    booking = withSlot(booking, slots[0]!);
+    // The server picks the provider's next whole slot; the client names only
+    // the service, so it can never compose a time the provider never offered.
+    const booking = withService(newBookingDraft(scenario.providerId!), scenario.serviceId!);
 
     const order = await ordersService.createOrder(parent, booking);
     scenario.orderId = order.id;
