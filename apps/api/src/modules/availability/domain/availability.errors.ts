@@ -50,3 +50,10 @@ export function slotUnavailable(
 ): AvailabilityDomainError {
   return new AvailabilityDomainError('VALIDATION_ERROR', 400, message);
 }
+
+/** No published slot fits the service: nothing to claim, so no order is written. */
+export function noOpenSlot(
+  message = 'No open slot fits this service right now.',
+): AvailabilityDomainError {
+  return new AvailabilityDomainError('NO_OPEN_SLOT', 400, message);
+}

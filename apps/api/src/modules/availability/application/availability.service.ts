@@ -10,6 +10,7 @@ import {
   slotForbidden,
   slotInvalidState,
   slotNotFound,
+  noOpenSlot,
   slotUnavailable,
 } from '../domain/availability.errors';
 import {
@@ -139,7 +140,7 @@ export class AvailabilityService {
       }
     }
 
-    throw slotUnavailable('No open slot fits this service right now.');
+    throw noOpenSlot('No open slot fits this service right now.');
   }
 
   /**

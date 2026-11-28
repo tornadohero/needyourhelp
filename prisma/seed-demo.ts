@@ -678,20 +678,34 @@ async function ensureTodayLesson(client: PrismaClient, userId: string): Promise<
 async function ensureFutureSlots(client: PrismaClient): Promise<void> {
   const providers = await client.providerProfile.findMany({
     where: { publicName: { in: ['李老师', '王老师'] }, searchable: true },
-    select: { id: true, services: { select: { durationMinutes: true } } },
+    select: {
+      id: true,
+      services: {
+        where: { status: 'PUBLISHED' },
+        select: { durationMinutes: true },
+      },
+      availability: {
+        where: { status: 'OPEN', startAt: { gt: new Date() } },
+        select: { startAt: true, endAt: true },
+      },
+    },
   });
 
   for (const provider of providers) {
-    const future = await client.availabilitySlot.count({
-      where: { providerId: provider.id, status: 'OPEN', startAt: { gt: new Date() } },
-    });
-    if (future >= 2) {
-      continue;
-    }
-
-    const duration = provider.services[0]?.durationMinutes ?? 60;
-    for (let index = 0; index < 3; index += 1) {
-      await createSlot(client, provider.id, hoursFromNow(24 + index * 26), duration, 'OPEN');
+    const durations = [...new Set(provider.services.map((service) => service.durationMinutes))];
+    for (const duration of durations.length > 0 ? durations : [60]) {
+      // Count by duration: a 90-minute service must not be satisfied by the
+      // dozens of 60-minute windows already in the demo.
+      const matching = provider.availability.filter((slot) => {
+        const minutes = (slot.endAt.getTime() - slot.startAt.getTime()) / 60_000;
+        return minutes === duration;
+      });
+      if (matching.length >= 2) {
+        continue;
+      }
+      for (let index = 0; index < 3; index += 1) {
+        await createSlot(client, provider.id, hoursFromNow(24 + index * 34), duration, 'OPEN');
+      }
     }
   }
 }
