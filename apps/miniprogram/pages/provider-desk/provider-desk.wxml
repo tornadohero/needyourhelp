@@ -42,7 +42,12 @@
         <view class="section">编辑资料（整表替换）</view>
         <input class="input" placeholder="对外展示的姓名" value="{{editName}}" data-field="editName" bindinput="onEditInput" />
         <input class="input" placeholder="一句话介绍" value="{{editHeadline}}" data-field="editHeadline" bindinput="onEditInput" />
-        <input class="input" placeholder="城市编号，如 BEIJING" value="{{editCity}}" data-field="editCity" bindinput="onEditInput" />
+        <city-combobox
+          code="{{editCity}}"
+          placeholder="城市（可输入搜索，如成都 / chengdu）"
+          data-field="editCity"
+          bind:change="onCityChange"
+        />
         <textarea class="note" placeholder="个人介绍" value="{{editBio}}" data-field="editBio" bindinput="onEditInput" />
 
         <view class="section">辅导身份</view>
@@ -85,12 +90,11 @@
         data-field="headline"
         bindinput="onInput"
       />
-      <input
-        class="input"
-        placeholder="城市编号（可选，如 BEIJING）"
-        value="{{cityCode}}"
+      <city-combobox
+        code="{{cityCode}}"
+        placeholder="城市（可选，可输入搜索，如成都 / chengdu）"
         data-field="cityCode"
-        bindinput="onInput"
+        bind:change="onCityChange"
       />
       <textarea
         class="note"

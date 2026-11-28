@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "导师工作台",
-  "usingComponents": {}
+  "usingComponents": {
+    "city-combobox": "../../components/city-combobox/index"
+  }
 }

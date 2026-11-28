@@ -131,8 +131,17 @@ const pageOptions = {
       this.setData({ headline: value });
     } else if (field === 'bio') {
       this.setData({ bio: value });
+    }
+  },
+
+  /** The combobox owns the label; the page keeps only the server-side code. */
+  onCityChange(this: PageInstance, event: WechatMiniprogram.CustomEvent<{ code: string }>): void {
+    const field = String(event.currentTarget.dataset.field ?? '');
+    const code = String(event.detail?.code ?? '');
+    if (field === 'editCity') {
+      this.setData({ editCity: code });
     } else if (field === 'cityCode') {
-      this.setData({ cityCode: value });
+      this.setData({ cityCode: code });
     }
   },
 
@@ -168,8 +177,6 @@ const pageOptions = {
       this.setData({ editHeadline: value });
     } else if (field === 'editBio') {
       this.setData({ editBio: value });
-    } else if (field === 'editCity') {
-      this.setData({ editCity: value });
     }
   },
 

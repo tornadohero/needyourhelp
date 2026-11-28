@@ -1,0 +1,64 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+.city-box {
+  position: relative;
+}
+
+.city-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 18rpx 24rpx;
+  border: 1rpx solid var(--border);
+  border-radius: 16rpx;
+  background: var(--card);
+  color: var(--text);
+  font-size: 28rpx;
+}
+
+.city-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 440rpx;
+  margin-top: 8rpx;
+  padding: 8rpx 0;
+  border: 1rpx solid var(--border);
+  border-radius: 16rpx;
+  background: var(--card);
+  box-shadow: 0 12rpx 32rpx rgba(95, 147, 39, 0.14);
+}
+
+.city-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 18rpx 24rpx;
+  font-size: 28rpx;
+  color: var(--text);
+}
+
+.city-option:active {
+  background: var(--brand-soft);
+}
+
+.city-name {
+  flex: 1;
+}
+
+.city-province {
+  font-size: 24rpx;
+  color: var(--muted);
+}
+
+.city-empty {
+  padding: 24rpx;
+  font-size: 26rpx;
+  color: var(--muted);
+  text-align: center;
+}
