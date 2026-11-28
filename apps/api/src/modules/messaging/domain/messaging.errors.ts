@@ -37,6 +37,26 @@ export function blockedUser(
   return new MessagingDomainError('BLOCKED_USER', 403, message);
 }
 
+/**
+ * Off-platform contact details stay off the platform until the pair has a paid
+ * order (`specs/01-business-rules.md` §Anti-circumvention).
+ */
+export function phoneNumberNotAllowed(): MessagingDomainError {
+  return new MessagingDomainError(
+    'PHONE_NUMBER_NOT_ALLOWED',
+    403,
+    'Phone numbers cannot be sent in a chat.',
+  );
+}
+
+export function wechatRequiresPayment(): MessagingDomainError {
+  return new MessagingDomainError(
+    'WECHAT_REQUIRES_PAYMENT',
+    403,
+    'A WeChat id can only be shared after an order has been paid for.',
+  );
+}
+
 /** Illegal input: self-chat, an unknown peer, a frozen conversation. */
 export function messagingInvalidState(message: string): MessagingDomainError {
   return new MessagingDomainError('VALIDATION_ERROR', 400, message);

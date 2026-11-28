@@ -8,12 +8,14 @@ import { ModerationModule } from '../moderation/moderation.module';
 import { BlockService } from './application/block.service';
 import { ConversationService } from './application/conversation.service';
 import { BLOCK_REPOSITORY } from './domain/block.repository';
+import { PAID_ORDER_LOOKUP } from './domain/paid-order-lookup';
 import { CONVERSATION_REPOSITORY } from './domain/conversation.repository';
 import { MESSAGING_GATEWAY } from './domain/messaging-gateway';
 import { BlockController } from './http/block.controller';
 import { ConversationController } from './http/conversation.controller';
 import { PrismaBlockRepository } from './infrastructure/prisma-block.repository';
 import { PrismaConversationRepository } from './infrastructure/prisma-conversation.repository';
+import { PrismaPaidOrderLookup } from './infrastructure/prisma-paid-order-lookup';
 import { MockMessagingGateway } from './infrastructure/mock-messaging.gateway';
 import { AnalyticsModule } from '../analytics/analytics.module';
 
@@ -36,6 +38,7 @@ import { AnalyticsModule } from '../analytics/analytics.module';
     BlockService,
     { provide: CONVERSATION_REPOSITORY, useClass: PrismaConversationRepository },
     { provide: BLOCK_REPOSITORY, useClass: PrismaBlockRepository },
+    { provide: PAID_ORDER_LOOKUP, useClass: PrismaPaidOrderLookup },
     {
       provide: MESSAGING_GATEWAY,
       inject: [ConfigService],

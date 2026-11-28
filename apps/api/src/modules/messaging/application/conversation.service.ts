@@ -21,6 +21,9 @@ import {
   assertPeer,
   assertReportDescription,
 } from '../domain/conversation-policy';
+import { assertContactInfoAllowed } from '../domain/contact-info-policy';
+import { PAID_ORDER_LOOKUP } from '../domain/paid-order-lookup';
+import type { PaidOrderLookup } from '../domain/paid-order-lookup';
 import { CONVERSATION_REPOSITORY } from '../domain/conversation.repository';
 import type { ConversationRepository } from '../domain/conversation.repository';
 import type {
@@ -68,6 +71,9 @@ export class ConversationService {
     @Inject(PROVIDER_DIRECTORY) private readonly directory: ProviderDirectory,
     // Analytics is a side effect, never a dependency (T020).
     @Optional() @Inject(AnalyticsService) private readonly analytics?: AnalyticsService,
+    // Optional so a context that cannot see orders fails closed (no paid
+    // order => no WeChat id) instead of breaking message delivery entirely.
+    @Optional() @Inject(PAID_ORDER_LOOKUP) private readonly paidOrders?: PaidOrderLookup,
   ) {}
 
   /**
@@ -264,6 +270,17 @@ export class ConversationService {
       if (await this.blocks.existsBetween(userId, member.userId)) {
         throw blockedUser();
       }
+    }
+
+    // Anti-circumvention: a parent and a provider must not exchange contact
+    // details before money has changed hands. Checked before the transport, so
+    // a refused message leaves no trace in the IM either.
+    const providerMember = conversation.members.find((member) => member.role === 'PROVIDER');
+    const buyerMember = conversation.members.find((member) => member.role === 'BUYER');
+    if (messageType === 'TEXT' && providerMember && buyerMember) {
+      const wechatAllowed =
+        (await this.paidOrders?.hasPaidOrder(buyerMember.userId, providerMember.userId)) ?? false;
+      assertContactInfoAllowed(body, { wechatAllowed });
     }
 
     const sent = await this.gateway.sendMessage({

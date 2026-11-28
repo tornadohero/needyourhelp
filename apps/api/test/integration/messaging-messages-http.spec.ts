@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import type { INestApplication } from '@nestjs/common';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -28,12 +30,14 @@ import { BlockService } from '../../src/modules/messaging/application/block.serv
 import { ConversationService } from '../../src/modules/messaging/application/conversation.service';
 import { BLOCK_REPOSITORY } from '../../src/modules/messaging/domain/block.repository';
 import { CONVERSATION_REPOSITORY } from '../../src/modules/messaging/domain/conversation.repository';
+import { PAID_ORDER_LOOKUP } from '../../src/modules/messaging/domain/paid-order-lookup';
 import { MESSAGING_GATEWAY } from '../../src/modules/messaging/domain/messaging-gateway';
 import { BlockController } from '../../src/modules/messaging/http/block.controller';
 import { ConversationController } from '../../src/modules/messaging/http/conversation.controller';
 import { MockMessagingGateway } from '../../src/modules/messaging/infrastructure/mock-messaging.gateway';
 import { PrismaBlockRepository } from '../../src/modules/messaging/infrastructure/prisma-block.repository';
 import { PrismaConversationRepository } from '../../src/modules/messaging/infrastructure/prisma-conversation.repository';
+import { PrismaPaidOrderLookup } from '../../src/modules/messaging/infrastructure/prisma-paid-order-lookup';
 import { AUDIT_LOG_REPOSITORY } from '../../src/modules/audit/domain/audit-log.repository';
 import { PrismaAuditLogRepository } from '../../src/modules/audit/infrastructure/prisma-audit-log.repository';
 import { USER_REPOSITORY } from '../../src/modules/identity/domain/user.repository';
@@ -82,6 +86,7 @@ describeWithDatabase('conversation messages HTTP', () => {
         { provide: SESSION_REPOSITORY, useClass: PrismaSessionRepository },
         { provide: CONVERSATION_REPOSITORY, useClass: PrismaConversationRepository },
         { provide: BLOCK_REPOSITORY, useClass: PrismaBlockRepository },
+        { provide: PAID_ORDER_LOOKUP, useClass: PrismaPaidOrderLookup },
         { provide: MODERATION_REPOSITORY, useClass: PrismaModerationRepository },
         { provide: AUDIT_LOG_REPOSITORY, useClass: PrismaAuditLogRepository },
         { provide: PROVIDER_DIRECTORY, useClass: PrismaProviderDirectory },
@@ -282,5 +287,45 @@ describeWithDatabase('conversation messages HTTP', () => {
       token: b.token,
     });
     expect(thread.status).toBe(200);
+  });
+
+  it('refuses phone numbers and unpaid WeChat ids in a parent–provider chat', async () => {
+    const parent = await account('messages-http-parent');
+    const teacher = await account('messages-http-teacher');
+    const conversationId = randomUUID();
+    await prisma.conversation.create({
+      data: {
+        id: conversationId,
+        domain: 'TUTORING',
+        providerConversationId: `mock-${conversationId}`,
+        status: 'OPEN',
+        members: {
+          create: [
+            { userId: parent.userId, role: 'BUYER' },
+            { userId: teacher.userId, role: 'PROVIDER' },
+          ],
+        },
+      },
+    });
+    conversationIds.push(conversationId);
+
+    for (const [body, code] of [
+      ['我的手机号 13800138000', 'PHONE_NUMBER_NOT_ALLOWED'],
+      ['加我微信 abc12345', 'WECHAT_REQUIRES_PAYMENT'],
+    ] as const) {
+      const refused = await call('POST', `/conversations/${conversationId}/messages`, {
+        token: parent.token,
+        body: { body },
+      });
+      expect(refused.status).toBe(403);
+      expect(((await refused.json()) as { error: { code: string } }).error.code).toBe(code);
+    }
+    expect(await prisma.messageReference.count({ where: { conversationId } })).toBe(0);
+
+    const accepted = await call('POST', `/conversations/${conversationId}/messages`, {
+      token: teacher.token,
+      body: { body: '你好，周六下午可以上课。' },
+    });
+    expect(accepted.status).toBe(201);
   });
 });

@@ -7,6 +7,7 @@ import {
   assertMessageBody,
   assertMessageLimit,
 } from '../../../src/modules/messaging/domain/conversation-policy';
+import type { PaidOrderLookup } from '../../../src/modules/messaging/domain/paid-order-lookup';
 import { FakeBlockRepository } from './fakes';
 import { FakeConversationRepository } from './fakes';
 import { FakeMessagingGateway } from './fakes';
@@ -19,7 +20,7 @@ import { FakeUserRepository } from '../profile/fakes';
  * every gate is enforced here: membership, an open conversation, and no block in
  * either direction (`specs/09-im-spec.md` §Safety).
  */
-function build() {
+function build(paidOrders?: PaidOrderLookup) {
   const conversations = new FakeConversationRepository();
   const gateway = new FakeMessagingGateway();
   const blocks = new FakeBlockRepository();
@@ -32,6 +33,8 @@ function build() {
     gateway,
     users,
     { findDiscoverable: async () => null } as never,
+    undefined,
+    paidOrders,
   );
   return { service, conversations, gateway, blocks, users };
 }
@@ -62,6 +65,22 @@ async function participants(users: FakeUserRepository) {
 
 async function openConversation(service: ConversationService, a: string, b: string) {
   return service.create(a, { peerUserId: b });
+}
+
+async function openProviderConversation(
+  conversations: FakeConversationRepository,
+  buyer: string,
+  provider: string,
+) {
+  return conversations.create({
+    id: randomUUID(),
+    domain: 'TUTORING',
+    providerConversationId: `mock-${randomUUID()}`,
+    members: [
+      { userId: buyer, role: 'BUYER' },
+      { userId: provider, role: 'PROVIDER' },
+    ],
+  });
 }
 
 describe('message policy', () => {
@@ -141,5 +160,44 @@ describe('ConversationService messages', () => {
     await expect(service.sendMessage(a, conversation.id, { body: '还在吗' })).rejects.toMatchObject(
       { code: 'VALIDATION_ERROR' },
     );
+  });
+
+  it('never delivers a phone number, even when the pair has paid', async () => {
+    const { service, conversations, gateway, users } = build({
+      hasPaidOrder: async () => true,
+    });
+    const { a: parent, b: teacher } = await participants(users);
+    const conversation = await openProviderConversation(conversations, parent, teacher);
+
+    await expect(
+      service.sendMessage(parent, conversation.id, { body: '我的手机号 13800138000' }),
+    ).rejects.toMatchObject({ code: 'PHONE_NUMBER_NOT_ALLOWED' });
+    expect(gateway.sentMessages).toHaveLength(0);
+    expect(conversations.messageReferences).toHaveLength(0);
+  });
+
+  it('unlocks a WeChat id only after a paid order, asking about the right pair', async () => {
+    const checked: [string, string][] = [];
+    const unpaid = build({
+      hasPaidOrder: async (buyer, provider) => {
+        checked.push([buyer, provider]);
+        return false;
+      },
+    });
+    const { a: parent, b: teacher } = await participants(unpaid.users);
+    const conversation = await openProviderConversation(unpaid.conversations, parent, teacher);
+
+    await expect(
+      unpaid.service.sendMessage(parent, conversation.id, { body: '微信 abc12345' }),
+    ).rejects.toMatchObject({ code: 'WECHAT_REQUIRES_PAYMENT' });
+    expect(unpaid.gateway.sentMessages).toHaveLength(0);
+    expect(checked).toEqual([[parent, teacher]]);
+
+    const paid = build({ hasPaidOrder: async () => true });
+    const conversationPaid = await openProviderConversation(paid.conversations, parent, teacher);
+    await expect(
+      paid.service.sendMessage(teacher, conversationPaid.id, { body: '微信 abc12345' }),
+    ).resolves.toMatchObject({ body: '微信 abc12345' });
+    expect(paid.gateway.sentMessages).toHaveLength(1);
   });
 });

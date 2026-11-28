@@ -30,6 +30,8 @@
       <view class="thread-pad"></view>
     </scroll-view>
 
+    <view class="contact-hint">为保护双方，聊天中不能发手机号；付款成功后可发微信号。</view>
+
     <view class="composer">
       <input
         class="composer-input"

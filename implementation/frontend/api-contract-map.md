@@ -40,6 +40,8 @@ DTO 与返回类型实际提取，未虚构任何接口。基线与版本：分�
 | `REFUND_NOT_ALLOWED` | 409 | 超额/不可退 |
 | `REVIEW_NOT_ELIGIBLE` | 409 | 未完成订单或已评价 |
 | `BLOCKED_USER` | 403 | 已被屏蔽 |
+| `PHONE_NUMBER_NOT_ALLOWED` | 403 | 聊天中不允许手机号 |
+| `WECHAT_REQUIRES_PAYMENT` | 403 | 付款成功后才能发微信号 |
 | `CONSENT_REQUIRED` | 403 | 需先取得监护人同意 |
 | `CHILD_ACCESS_DENIED` | 403 | 儿童数据越权 |
 | `RATE_LIMITED` | 429 | 退避重试 |
@@ -231,7 +233,7 @@ DTO 与返回类型实际提取，未虚构任何接口。基线与版本：分�
 | GET | `/conversations` | JWT | `ConversationListQueryDto` | `ConversationListResponse` | `AUTH_REQUIRED` | 消息列表（Tab 3） | 已实现 | `messaging-http.spec.ts` |
 | GET | `/conversations/:id` | JWT（成员） | — | `ConversationResponse{members,messages:MessageReferenceResponse[]}` | `NOT_FOUND` | 聊天页 | 已实现（发消息见 §15） | `messaging-http.spec.ts` |
 | POST | `/conversations/:id/report` | JWT（成员） | `ReportConversationDto` | `ConversationReportResponse` | `NOT_FOUND`、`VALIDATION_ERROR` | 举报会话 | 已实现 | `messaging-http.spec.ts` |
-| POST | `/conversations/:id/messages` | JWT（成员，会话 OPEN，无屏蔽） | `SendMessageDto{body,messageType?}` | `MessageResponse`（201） | `NOT_FOUND`、`BLOCKED_USER`、`VALIDATION_ERROR`、`RATE_LIMITED` | **聊天发送**（T027b G4） | 已实现 | `messaging-messages-http.spec.ts`、`messages.spec.ts` |
+| POST | `/conversations/:id/messages` | JWT（成员，会话 OPEN，无屏蔽） | `SendMessageDto{body,messageType?}` | `MessageResponse`（201） | `NOT_FOUND`、`BLOCKED_USER`、`VALIDATION_ERROR`、`PHONE_NUMBER_NOT_ALLOWED`、`WECHAT_REQUIRES_PAYMENT`、`RATE_LIMITED` | **聊天发送**（T027b G4） | 已实现 | `messaging-messages-http.spec.ts`、`messages.spec.ts` |
 | GET | `/conversations/:id/messages?limit=` | JWT（成员） | `MessageListQueryDto` | `MessageListResponse` | `NOT_FOUND` | 聊天记录 | 已实现 | 同上 |
 
 ## 16. Ops（非业务）

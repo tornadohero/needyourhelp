@@ -25,6 +25,8 @@ describe('api contracts', () => {
     const values = Object.values(ERROR_CODES);
     expect(new Set(values).size).toBe(values.length);
     expect(ERROR_CODES.ORDER_NOT_PAYABLE).toBe('ORDER_NOT_PAYABLE');
+    expect(ERROR_CODES.PHONE_NUMBER_NOT_ALLOWED).toBe('PHONE_NUMBER_NOT_ALLOWED');
+    expect(ERROR_CODES.WECHAT_REQUIRES_PAYMENT).toBe('WECHAT_REQUIRES_PAYMENT');
   });
 
   it('maps every spec error code to an http status', () => {

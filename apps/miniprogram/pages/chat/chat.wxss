@@ -27,6 +27,17 @@
   height: 24rpx;
 }
 
+/* Rule reminder sits above the composer, not in the scrolling thread. */
+.contact-hint {
+  margin: 0 24rpx 12rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 16rpx;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
 /* One bubble per row; "mine" hugs the right in the brand green. */
 .bubble-row {
   display: flex;

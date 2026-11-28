@@ -93,6 +93,8 @@ Server calculates refund eligibility and amount.
 
 - Chat is linked to a user pair and optionally a service/order.
 - Direct contact information must be protected by moderation/rules.
+- Phone numbers are never allowed in chat; a WeChat id is allowed only when a
+  paid order exists between the two participants.
 - Blocked users cannot initiate new conversations.
 - Reports are linked to conversation/message/user/order.
 
