@@ -28,11 +28,17 @@ export class CreateOrderDto {
   @IsUUID()
   readonly childId?: string | null;
 
+  /**
+   * Optional: when omitted, the server picks the provider's next open slot
+   * that fits the service duration and claims that whole slot (T011).
+   */
+  @IsOptional()
   @IsISO8601({ strict: true })
-  readonly scheduledStart!: string;
+  readonly scheduledStart?: string;
 
+  @IsOptional()
   @IsISO8601({ strict: true })
-  readonly scheduledEnd!: string;
+  readonly scheduledEnd?: string;
 
   @IsOptional()
   @IsString()

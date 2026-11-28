@@ -99,6 +99,10 @@ function build(options: BuildOptions = {}) {
   } as unknown as TeacherComplianceService;
 
   const availability = {
+    claimNext: async () => {
+      claimed += 1;
+      return { slotId: 'slot-1', providerId: PROVIDER_ID, startAt: SLOT_START, endAt: SLOT_END };
+    },
     claim: async () => {
       if (options.claimable === false) {
         throw new Error('unavailable');
@@ -169,6 +173,15 @@ describe('OrderService', () => {
       feeRateBps: 1_000,
     });
     expect(ctx.claimCount()).toBe(1);
+  });
+
+  it('picks the next whole slot when the client names only a service', async () => {
+    const order = await ctx.service.create(BUYER, { serviceId: SERVICE_ID });
+
+    expect(order.scheduledStart).toEqual(SLOT_START);
+    expect(order.scheduledEnd).toEqual(SLOT_END);
+    expect(ctx.claimCount()).toBe(1);
+    expect(order.childId).toBeNull();
   });
 
   it('checks teacher compliance for every capability of the provider', async () => {

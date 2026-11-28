@@ -107,6 +107,42 @@ export class AvailabilityService {
   }
 
   /**
+   * Claim the next open slot that fits a service duration.
+   *
+   * Used when a client asks only for a service: the times are still the
+   * provider's own published slot, and the claim remains one conditional
+   * UPDATE, so two buyers racing for the same slot still produce one winner.
+   */
+  async claimNext(providerId: string, durationMinutes: number): Promise<SlotBooking> {
+    const slots = await this.slots.listByProvider(providerId, {
+      statuses: ['OPEN'],
+      from: new Date(),
+      limit: MAX_PUBLIC_SLOTS,
+    });
+
+    const sorted = [...slots].sort(
+      (left, right) => left.startAt.getTime() - right.startAt.getTime(),
+    );
+    for (const slot of sorted) {
+      const minutes = (slot.endAt.getTime() - slot.startAt.getTime()) / 60_000;
+      if (minutes !== durationMinutes) {
+        continue;
+      }
+      const claimed = await this.slots.claimByRange(providerId, slot.startAt, slot.endAt);
+      if (claimed) {
+        return {
+          slotId: claimed.id,
+          providerId: claimed.providerId,
+          startAt: claimed.startAt,
+          endAt: claimed.endAt,
+        };
+      }
+    }
+
+    throw slotUnavailable('No open slot fits this service right now.');
+  }
+
+  /**
    * Book the slot covering a time window (T013).
    *
    * Raises `slotUnavailable` when nothing bookable covers the window, which

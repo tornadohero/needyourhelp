@@ -51,8 +51,8 @@ export class OrderController {
         {
           serviceId: body.serviceId,
           childId: body.childId ?? null,
-          scheduledStart: new Date(body.scheduledStart),
-          scheduledEnd: new Date(body.scheduledEnd),
+          scheduledStart: body.scheduledStart ? new Date(body.scheduledStart) : undefined,
+          scheduledEnd: body.scheduledEnd ? new Date(body.scheduledEnd) : undefined,
           note: body.note ?? null,
         },
         idempotencyKey,

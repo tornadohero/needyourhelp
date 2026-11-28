@@ -42,8 +42,9 @@ import {
 export interface CreateOrderCommand {
   serviceId: string;
   childId?: string | null;
-  scheduledStart: Date;
-  scheduledEnd: Date;
+  /** Omitted means "pick the next open slot on the server". */
+  scheduledStart?: Date | null;
+  scheduledEnd?: Date | null;
   note?: string | null;
 }
 
@@ -102,8 +103,10 @@ export class OrderService {
       buyer: buyerUserId,
       service: command.serviceId,
       child: command.childId ?? null,
-      start: command.scheduledStart.toISOString(),
-      end: command.scheduledEnd.toISOString(),
+      // No window means "server picks the slot": two such requests are still
+      // the same intent for the idempotency key.
+      start: command.scheduledStart?.toISOString() ?? null,
+      end: command.scheduledEnd?.toISOString() ?? null,
       note: command.note ?? null,
     });
 
@@ -303,7 +306,12 @@ export class OrderService {
   }
 
   private async placeOrder(buyerUserId: string, command: CreateOrderCommand): Promise<Order> {
-    const window = assertScheduledWindow(command.scheduledStart, command.scheduledEnd);
+    const requestedStart = command.scheduledStart ?? null;
+    const requestedEnd = command.scheduledEnd ?? null;
+    const window =
+      requestedStart !== null && requestedEnd !== null
+        ? assertScheduledWindow(requestedStart, requestedEnd)
+        : null;
     // `specs/05-api-spec.md` §Orders accepts a note, but `specs/04` §orders has
     // no column for it: the note is validated and deliberately not persisted
     // until the schema or the API says where it lives.
@@ -333,24 +341,37 @@ export class OrderService {
     // 4. The child belongs to the buyer, and its consent was captured (T004).
     const childId = await this.assertChild(buyerUserId, command.childId ?? null);
 
-    // 5. Teacher compliance: every capability of the provider must be permitted
-    //    to deliver this service (T007 owns the rule).
+    // 5. When the client only names a service, the server chooses the next open
+    //    slot that fits its duration. An explicit window keeps its old order of
+    //    gates: compliance is checked before the slot is claimed.
+    const autoBooking =
+      window === null
+        ? await this.availability.claimNext(facts.providerId, facts.durationMinutes)
+        : null;
+
+    // 6. Teacher compliance: every capability must permit this service at the
+    //    time the slot gives us (T007 owns the rule).
+    const complianceAt = autoBooking?.startAt ?? window?.startAt;
+    if (complianceAt === undefined) {
+      throw orderInvalidRequest('An order needs a scheduled time.');
+    }
     const capabilities = await this.capabilities.listByProvider(facts.providerId);
     for (const capability of capabilities) {
       await this.compliance.assertOrderable(facts.providerId, capability.capabilityType, {
         subjectCodes: facts.subjectCodes,
         cityCode: facts.cityCode,
-        at: window.startAt,
+        at: complianceAt,
       });
     }
 
-    // 6. Valid availability: the slot decides the scheduled times, so the client
-    //    cannot book a window the provider never offered.
-    const booking = await this.availability.claim({
-      providerId: facts.providerId,
-      startAt: window.startAt,
-      endAt: window.endAt,
-    });
+    // 7. Claim an explicit window only after every gate has passed (T011).
+    const booking =
+      autoBooking ??
+      (await this.availability.claim({
+        providerId: facts.providerId,
+        startAt: window!.startAt,
+        endAt: window!.endAt,
+      }));
 
     // 7. The money: the server's arithmetic, snapshotted for good.
     const money = calculateOrderMoney(facts.priceMinor);
