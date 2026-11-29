@@ -22,6 +22,8 @@ import {
   type ProviderTypeName,
 } from '@mentor/api-contracts';
 
+import { PROVIDER_BIO_MAX_LENGTH } from '../../domain/provider-policy';
+
 /**
  * `POST /providers/applications`.
  *
@@ -47,7 +49,7 @@ export class CreateProviderApplicationDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(2000)
+  @MaxLength(PROVIDER_BIO_MAX_LENGTH)
   readonly bio?: string;
 
   @IsOptional()
@@ -94,7 +96,7 @@ export class ReplaceProviderProfileDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(2000)
+  @MaxLength(PROVIDER_BIO_MAX_LENGTH)
   readonly bio?: string | null;
 
   @IsOptional()
@@ -134,7 +136,7 @@ export class UpdateProviderProfileDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(2000)
+  @MaxLength(PROVIDER_BIO_MAX_LENGTH)
   readonly bio?: string;
 
   @IsOptional()

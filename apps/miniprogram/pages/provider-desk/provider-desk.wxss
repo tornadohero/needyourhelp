@@ -30,6 +30,34 @@
   margin: 12rpx 0;
 }
 
+/* Field labels stay visible when the input is filled; placeholders don't. */
+.field {
+  margin-top: 20rpx;
+}
+
+.field-label {
+  font-size: 26rpx;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.field-hint {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--muted);
+}
+
+.counter {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--muted);
+  text-align: right;
+}
+
+.counter-over {
+  color: var(--notice);
+}
+
 .cap,
 .ver {
   padding: 12rpx 0;

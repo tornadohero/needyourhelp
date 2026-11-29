@@ -269,6 +269,21 @@ describeWithDatabase('provider HTTP endpoints', () => {
       body: { ...APPLICATION, cityCode: 'beijing city' },
     });
     expect(badCity.status).toBe(400);
+
+    const longBio = await request<ErrorBody>('POST', '/providers/applications', {
+      token,
+      body: { ...APPLICATION, bio: '字'.repeat(301) },
+    });
+    expect(longBio.status).toBe(400);
+    expect(longBio.body.error.code).toBe('VALIDATION_ERROR');
+
+    // 300 is the boundary the UI advertises, and the server honours it.
+    const atLimit = await request<ProviderBody>('POST', '/providers/applications', {
+      token,
+      body: { ...APPLICATION, bio: '字'.repeat(300) },
+    });
+    expect(atLimit.status).toBe(201);
+    expect(atLimit.body.data.bio).toHaveLength(300);
   });
 
   it('rejects a second application of the same type', async () => {

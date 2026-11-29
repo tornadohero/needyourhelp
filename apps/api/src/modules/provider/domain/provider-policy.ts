@@ -8,6 +8,9 @@ import type { ApprovalStatus, ProviderProfile } from './provider-profile.model';
  * orthogonal (`APPROVED -> SUSPENDED -> APPROVED`) and resubmission after a
  * rejection. Transitions are explicit commands; a client never sets a status.
  */
+/** A public bio is a short introduction; longer text belongs in a service. */
+export const PROVIDER_BIO_MAX_LENGTH = 300;
+
 export const PROVIDER_TRANSITIONS: Record<ApprovalStatus, readonly ApprovalStatus[]> = {
   DRAFT: ['SUBMITTED'],
   SUBMITTED: ['UNDER_REVIEW', 'APPROVED', 'REJECTED'],

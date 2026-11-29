@@ -288,7 +288,8 @@ export const PROVIDER_ACTION_TEXTS: Record<ProviderOrderAction, string> = {
 /** `POST /providers/applications` bounds, mirroring the server's DTO. */
 export const PUBLIC_NAME_MAX = 64;
 export const HEADLINE_MAX = 120;
-export const BIO_MAX = 2_000;
+/** The bio is a short introduction, not a second resume (`specs/11`). */
+export const BIO_MAX = 300;
 
 const CITY_CODE = /^[A-Z0-9_-]+$/;
 
@@ -314,7 +315,7 @@ export interface CreateApplicationBody {
   capabilityTypes: CapabilityType[];
 }
 
-export type ApplicationProblem = 'NO_PUBLIC_NAME' | 'BAD_CITY' | 'NO_CAPABILITY';
+export type ApplicationProblem = 'NO_PUBLIC_NAME' | 'BAD_CITY' | 'BIO_TOO_LONG' | 'NO_CAPABILITY';
 
 export function applicationProblems(input: ProviderApplicationInput): ApplicationProblem[] {
   const problems: ApplicationProblem[] = [];
@@ -328,6 +329,10 @@ export function applicationProblems(input: ProviderApplicationInput): Applicatio
   ) {
     problems.push('BAD_CITY');
   }
+  // Refuse instead of silently slicing: the user must see what will be saved.
+  if ((input.bio ?? '').length > BIO_MAX) {
+    problems.push('BIO_TOO_LONG');
+  }
   if ((input.capabilityTypes ?? []).length === 0) {
     problems.push('NO_CAPABILITY');
   }
@@ -337,6 +342,7 @@ export function applicationProblems(input: ProviderApplicationInput): Applicatio
 export const APPLICATION_PROBLEM_TEXTS: Record<ApplicationProblem, string> = {
   NO_PUBLIC_NAME: '请填写对外展示的姓名。',
   BAD_CITY: '城市编号格式不正确。',
+  BIO_TOO_LONG: `个人介绍不能超过 ${BIO_MAX} 字。`,
   NO_CAPABILITY: '请至少选择一项辅导身份。',
 };
 
@@ -362,7 +368,7 @@ export function applicationRequest(input: ProviderApplicationInput): CreateAppli
   }
 
   const headline = (input.headline ?? '').trim().slice(0, HEADLINE_MAX);
-  const bio = (input.bio ?? '').trim().slice(0, BIO_MAX);
+  const bio = (input.bio ?? '').trim();
   const cityCode = (input.cityCode ?? '').trim();
 
   return {
@@ -437,6 +443,7 @@ export function profileReplacement(input: {
   const problems = applicationProblems({
     publicName: input.publicName,
     cityCode: input.cityCode,
+    bio: input.bio,
     capabilityTypes: input.capabilityTypes,
   });
   if (problems.length > 0) {
@@ -444,7 +451,7 @@ export function profileReplacement(input: {
   }
 
   const headline = (input.headline ?? '').trim().slice(0, HEADLINE_MAX);
-  const bio = (input.bio ?? '').trim().slice(0, BIO_MAX);
+  const bio = (input.bio ?? '').trim();
   const cityCode = (input.cityCode ?? '').trim();
 
   return {

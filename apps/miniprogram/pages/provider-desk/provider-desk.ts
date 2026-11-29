@@ -4,6 +4,7 @@ import type { CapabilityTypeName } from '@mentor/api-contracts';
 import {
   APPLICATION_PROBLEM_TEXTS,
   ApplicationInvalidError,
+  BIO_MAX,
   CAPABILITY_TEXTS,
 } from '../../src/core/provider-desk';
 import type { ProviderDeskView, VerificationRowView } from '../../src/core/provider-desk';
@@ -41,6 +42,8 @@ interface ProviderDeskData {
   publicName: string;
   headline: string;
   bio: string;
+  /** Shown beside the textarea so the 300-character rule is visible. */
+  bioMax: number;
   cityCode: string;
   /** Editing is a PUT replacement: the whole profile is sent back. */
   editing: boolean;
@@ -79,6 +82,7 @@ const pageOptions = {
     publicName: '',
     headline: '',
     bio: '',
+    bioMax: BIO_MAX,
     cityCode: '',
     editing: false,
     editName: '',

@@ -290,6 +290,23 @@ describe('applicationRequest', () => {
       applicationProblems({ publicName: '李老师', cityCode: '北京', capabilityTypes: ['TEACHER'] }),
     ).toEqual(['BAD_CITY']);
   });
+
+  it('refuses a bio over 300 characters instead of silently trimming it', () => {
+    const longBio = '介'.repeat(301);
+    expect(
+      applicationProblems({ publicName: '李老师', bio: longBio, capabilityTypes: ['TEACHER'] }),
+    ).toEqual(['BIO_TOO_LONG']);
+    expect(() =>
+      applicationRequest({ publicName: '李老师', bio: longBio, capabilityTypes: ['TEACHER'] }),
+    ).toThrow(ApplicationInvalidError);
+
+    const atLimit = applicationRequest({
+      publicName: '李老师',
+      bio: '介'.repeat(300),
+      capabilityTypes: ['TEACHER'],
+    });
+    expect(atLimit.bio).toHaveLength(300);
+  });
 });
 
 describe('profileReplacement', () => {
@@ -332,6 +349,23 @@ describe('profileReplacement', () => {
     expect(() => profileReplacement({ publicName: '李老师', capabilityTypes: [] })).toThrow(
       ApplicationInvalidError,
     );
+  });
+
+  it('checks the bio limit on edits too', () => {
+    expect(() =>
+      profileReplacement({
+        publicName: '李老师',
+        bio: '介'.repeat(301),
+        capabilityTypes: ['TEACHER'],
+      }),
+    ).toThrow(ApplicationInvalidError);
+    expect(
+      profileReplacement({
+        publicName: '李老师',
+        bio: '介'.repeat(300),
+        capabilityTypes: ['TEACHER'],
+      }).bio,
+    ).toHaveLength(300);
   });
 
   it('never carries a field the server decides', () => {

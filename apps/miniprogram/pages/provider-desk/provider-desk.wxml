@@ -42,13 +42,21 @@
         <view class="section">编辑资料（整表替换）</view>
         <input class="input" placeholder="对外展示的姓名" value="{{editName}}" data-field="editName" bindinput="onEditInput" />
         <input class="input" placeholder="一句话介绍" value="{{editHeadline}}" data-field="editHeadline" bindinput="onEditInput" />
-        <city-combobox
-          code="{{editCity}}"
-          placeholder="城市（可输入搜索，如成都 / chengdu）"
-          data-field="editCity"
-          bind:change="onCityChange"
-        />
-        <textarea class="note" placeholder="个人介绍" value="{{editBio}}" data-field="editBio" bindinput="onEditInput" />
+        <view class="field">
+          <view class="field-label">所在城市</view>
+          <city-combobox
+            code="{{editCity}}"
+            placeholder="可输入搜索，如成都 / chengdu"
+            data-field="editCity"
+            bind:change="onCityChange"
+          />
+          <view class="field-hint">输入城市名、拼音，或从下拉列表中选择</view>
+        </view>
+        <view class="field">
+          <view class="field-label">个人介绍</view>
+          <textarea class="note" placeholder="不超过 300 字" maxlength="{{bioMax}}" value="{{editBio}}" data-field="editBio" bindinput="onEditInput" />
+          <view class="counter {{editBio.length > bioMax ? 'counter-over' : ''}}">{{editBio.length}} / {{bioMax}}</view>
+        </view>
 
         <view class="section">辅导身份</view>
         <view
@@ -90,19 +98,28 @@
         data-field="headline"
         bindinput="onInput"
       />
-      <city-combobox
-        code="{{cityCode}}"
-        placeholder="城市（可选，可输入搜索，如成都 / chengdu）"
-        data-field="cityCode"
-        bind:change="onCityChange"
-      />
-      <textarea
-        class="note"
-        placeholder="个人介绍（可选）"
-        value="{{bio}}"
-        data-field="bio"
-        bindinput="onInput"
-      />
+      <view class="field">
+        <view class="field-label">所在城市（可选）</view>
+        <city-combobox
+          code="{{cityCode}}"
+          placeholder="可输入搜索，如成都 / chengdu"
+          data-field="cityCode"
+          bind:change="onCityChange"
+        />
+        <view class="field-hint">输入城市名、拼音，或从下拉列表中选择</view>
+      </view>
+      <view class="field">
+        <view class="field-label">个人介绍（可选，不超过 300 字）</view>
+        <textarea
+          class="note"
+          placeholder="简单介绍一下自己"
+          maxlength="{{bioMax}}"
+          value="{{bio}}"
+          data-field="bio"
+          bindinput="onInput"
+        />
+        <view class="counter {{bio.length > bioMax ? 'counter-over' : ''}}">{{bio.length}} / {{bioMax}}</view>
+      </view>
 
       <view class="section">辅导身份（至少一项）</view>
       <view
