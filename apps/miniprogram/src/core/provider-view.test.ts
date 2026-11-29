@@ -113,6 +113,7 @@ describe('describeReview', () => {
     };
 
     expect(describeReview(review).content).toBe('讲得很清楚');
+    expect(describeReview(review).reviewerText).toBe('user-1');
     // A hidden review has `content: null` server-side; no placeholder is invented.
     expect(describeReview({ ...review, content: null }).content).toBe('');
   });

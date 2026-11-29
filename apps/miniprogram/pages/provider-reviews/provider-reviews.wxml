@@ -16,6 +16,7 @@
       <view>{{item.ratingText}}</view>
       <!-- A hidden review has no content server-side; nothing is shown instead. -->
       <view wx:if="{{item.content}}">{{item.content}}</view>
+      <view class="hint">用户 ID：{{item.reviewerText}}</view>
       <view class="hint">{{item.createdText}}</view>
     </view>
 

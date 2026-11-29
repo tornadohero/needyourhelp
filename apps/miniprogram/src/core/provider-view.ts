@@ -102,6 +102,8 @@ export interface ReviewRowView {
   ratingText: string;
   content: string;
   createdText: string;
+  /** The server masks this id on the public provider review page. */
+  reviewerText: string;
 }
 
 export function describeReview(review: ReviewResponse): ReviewRowView {
@@ -112,6 +114,7 @@ export function describeReview(review: ReviewResponse): ReviewRowView {
     // nothing is shown in its place, and the row is not invented.
     content: review.content ?? '',
     createdText: formatDateTime(review.createdAt),
+    reviewerText: review.reviewerUserId,
   };
 }
 

@@ -39,7 +39,7 @@
       <view class="section">评价</view>
       <view wx:if="{{reviews.length === 0}}" class="hint">暂无评价。</view>
       <view class="review" wx:for="{{reviews}}" wx:key="id">
-        <view class="hint">{{item.ratingText}} · {{item.createdText}}</view>
+        <view class="hint">{{item.ratingText}} · 用户 {{item.reviewerText}} · {{item.createdText}}</view>
         <view wx:if="{{item.content}}">{{item.content}}</view>
       </view>
     </view>

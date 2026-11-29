@@ -34,6 +34,11 @@ export const REVIEW_RATING_MAX = 5;
 // Payloads
 // ---------------------------------------------------------------------------
 
+/**
+ * `reviewerUserId` / `revieweeUserId` are masked in the public provider page
+ * (`GET /providers/:id/reviews`) and full in the order-scoped list, which is
+ * visible only to the two parties.
+ */
 export interface ReviewResponse {
   id: string;
   orderId: string;

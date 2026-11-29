@@ -120,7 +120,14 @@ describeWithDatabase('review HTTP endpoints', () => {
 
   interface ListBody {
     data: {
-      items: { id: string; rating: number; content: string | null; status: string }[];
+      items: {
+        id: string;
+        rating: number;
+        content: string | null;
+        status: string;
+        reviewerUserId: string;
+        revieweeUserId: string;
+      }[];
       total: number;
       page?: number;
       pageSize?: number;
@@ -388,6 +395,10 @@ describeWithDatabase('review HTTP endpoints', () => {
     expect(page.status).toBe(200);
     expect(page.body.data).toMatchObject({ total: 1, page: 1, pageSize: 20 });
     expect(page.body.data.items[0]).toMatchObject({ id: created.body.data.id, content: '很好' });
+    // The public page shows a masked id, never a stable user id.
+    expect(page.body.data.items[0]?.reviewerUserId).toMatch(/^[A-Za-z0-9]{4}\*{4}[A-Za-z0-9]{4}$/);
+    expect(JSON.stringify(page.body.data)).not.toContain(order.buyer.userId);
+    expect(JSON.stringify(page.body.data)).not.toContain(order.owner.userId);
 
     // Moderation hides the text without deleting the row.
     await prisma.review.update({ where: { id: created.body.data.id }, data: { status: 'HIDDEN' } });

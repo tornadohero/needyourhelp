@@ -108,7 +108,7 @@ DTO 与返回类型实际提取，未虚构任何接口。基线与版本：分�
 | GET | `/providers` | 公开（可选 JWT） | `ProviderSearchQueryDto{domain,providerType,city,subject,grade,deliveryMode,minPrice,maxPrice,verifiedOnly,page,pageSize,sort}` | `ProviderSearchResponse{items,total,page,pageSize}` | `VALIDATION_ERROR`、`RATE_LIMITED` | 小程序「发现/搜索/筛选/列表」 | 已实现 | `discovery-http.spec.ts` |
 | GET | `/providers/:id` | 公开（可选 JWT） | — | `ProviderDetailResponse`（公开档案 + 已发布服务） | `NOT_FOUND` | 导师详情 | 已实现 | `discovery-http.spec.ts` |
 | GET | `/providers/:id/services` | 公开 | — | `PublicProviderServiceListResponse` | `NOT_FOUND` | 导师详情服务列表 | 已实现 | `discovery-http.spec.ts` |
-| GET | `/providers/:id/reviews?page&pageSize` | 公开 | `ProviderReviewsQueryDto` | `ProviderReviewListResponse` | `NOT_FOUND` | 导师详情评价 | 已实现 | `reviews-http.spec.ts` |
+| GET | `/providers/:id/reviews?page&pageSize` | 公开 | `ProviderReviewsQueryDto` | `ProviderReviewListResponse`（双方用户 ID 脱敏） | `NOT_FOUND` | 导师详情评价 | 已实现 | `reviews-http.spec.ts` |
 | GET | `/providers/:id/availability` | 公开（可选 JWT） | — | `AvailabilityListResponse` | `NOT_FOUND` | 预约选时段 | 已实现 | `availability-http.spec.ts` |
 
 ## 6. Service Catalog（导师自有服务）
@@ -164,7 +164,7 @@ DTO 与返回类型实际提取，未虚构任何接口。基线与版本：分�
 |---|---|---|---|---|---|---|---|---|
 | POST | `/orders/:id/reviews` | JWT（参与方，**仅 COMPLETED 订单**） | `CreateReviewDto{rating(1-5),content?}` | `ReviewResponse`（201） | `REVIEW_NOT_ELIGIBLE`、`VALIDATION_ERROR` | 评价页 | 已实现 | `reviews-http.spec.ts` + E2E-01 |
 | GET | `/orders/:id/reviews` | JWT（参与方） | — | `ReviewListResponse` | `NOT_FOUND` | 订单评价 | 已实现 | `reviews-http.spec.ts` |
-| GET | `/providers/:id/reviews` | 公开 | `ProviderReviewsQueryDto` | `ProviderReviewListResponse` | `NOT_FOUND` | 导师详情评价 | 已实现 | `reviews-http.spec.ts` |
+| GET | `/providers/:id/reviews` | 公开 | `ProviderReviewsQueryDto` | `ProviderReviewListResponse`（双方用户 ID 脱敏） | `NOT_FOUND` | 导师详情评价 | 已实现 | `reviews-http.spec.ts` |
 
 ## 12. Report / Moderation
 
