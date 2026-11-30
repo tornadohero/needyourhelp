@@ -1,0 +1,38 @@
+<view class="page">
+  <view class="title">隐私与同意</view>
+
+  <view class="card">
+    <view class="hint">你可以查看已作出的同意，并随时撤回。撤回后对应处理会停止，部分功能可能不可用；已完成订单不受影响。</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state">正在加载…</view>
+  <view wx:elif="{{error}}" class="state">
+    <text>{{error}}</text>
+    <button class="button" size="mini" bindtap="load">重试</button>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{notice}}" class="notice">{{notice}}</view>
+    <view wx:if="{{rows.length === 0}}" class="state">还没有同意记录。</view>
+
+    <view class="card" wx:for="{{rows}}" wx:key="type">
+      <view class="row">
+        <view class="label">
+          {{item.label}}
+          <text class="tag {{item.required ? 'tag-required' : ''}}">{{item.required ? '必要' : '可选'}}</text>
+        </view>
+        <text class="status {{item.active ? 'status-on' : ''}}">{{item.statusText}}</text>
+      </view>
+      <view class="purpose">{{item.purpose}}</view>
+      <view class="hint">v{{item.policyVersion}} · {{item.grantedText}} 同意</view>
+      <button
+        wx:if="{{item.active}}"
+        class="button"
+        size="mini"
+        loading="{{busy}}"
+        data-type="{{item.type}}"
+        bindtap="onRevoke"
+      >撤回同意</button>
+    </view>
+  </block>
+</view>

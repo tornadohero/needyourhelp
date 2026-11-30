@@ -6,6 +6,7 @@
     "pages/chat/chat",
     "pages/orders/orders",
     "pages/me/me",
+    "pages/consents/consents",
     "pages/provider/provider",
     "pages/booking/booking",
     "pages/order-detail/order-detail",

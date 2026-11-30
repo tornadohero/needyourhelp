@@ -55,11 +55,6 @@
   margin-bottom: 16rpx;
 }
 
-.consent {
-  padding: 12rpx 0;
-  border-bottom: 1rpx solid var(--border);
-}
-
 .notice {
   padding: 16rpx;
   margin-bottom: 16rpx;

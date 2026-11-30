@@ -1,7 +1,15 @@
 import type { ConsentResponse } from '@mentor/api-contracts';
 import { describe, expect, it } from 'vitest';
 
-import { consentLabel, describeConsent, describeConsents, isActive } from './consents';
+import {
+  consentLabel,
+  describeConsent,
+  describeConsentRow,
+  describeConsentRows,
+  describeConsents,
+  isActive,
+  withdrawalMessage,
+} from './consents';
 
 function consent(overrides: Partial<ConsentResponse> = {}): ConsentResponse {
   return {
@@ -63,5 +71,34 @@ describe('describeConsents', () => {
 
   it('answers an empty history without inventing a consent', () => {
     expect(describeConsents({ consents: [] })).toEqual([]);
+  });
+});
+
+describe('consent management rows', () => {
+  it('explains what marketing does and keeps it optional', () => {
+    const row = describeConsentRow(consent({ consentType: 'MARKETING' }));
+    expect(row.required).toBe(false);
+    expect(row.purpose).toContain('课程活动');
+    expect(withdrawalMessage(row)).toContain('不再发送营销消息');
+  });
+
+  it('marks baseline consents as required and states the consequence', () => {
+    const row = describeConsentRow(consent({ consentType: 'TERMS' }));
+    expect(row.required).toBe(true);
+    expect(row.statusText).toBe('生效中');
+    expect(row.grantedText).toMatch(/^2026-01-01 \d{2}:\d{2}$/);
+    expect(withdrawalMessage(row)).toContain('无法继续提供预约');
+  });
+
+  it('puts optional choices before baseline consents', () => {
+    const rows = describeConsentRows(
+      describeConsents({
+        consents: [
+          consent({ id: 'terms', consentType: 'TERMS' }),
+          consent({ id: 'marketing', consentType: 'MARKETING' }),
+        ],
+      }),
+    );
+    expect(rows.map((row) => row.type)).toEqual(['MARKETING', 'TERMS']);
   });
 });

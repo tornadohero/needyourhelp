@@ -3,11 +3,10 @@ import { ensureContext } from '../../src/app-context';
 import type { MentorContext } from '../../src/app-context';
 import { describeAccount } from '../../src/core/account';
 import type { AccountView } from '../../src/core/account';
-import type { ConsentTypeName } from '@mentor/api-contracts';
 import { errorMessageOf } from '../../src/core/errors';
 import { currentUser, ensureSession, signOut } from '../../src/services/auth';
 import type { SessionState } from '../../src/services/auth';
-import { getProfile, listConsents, revokeConsent, updateProfile } from '../../src/services/profile';
+import { getProfile, listConsents, updateProfile } from '../../src/services/profile';
 import type { ProfileView } from '../../src/services/profile';
 import type { ConsentView } from '../../src/core/consents';
 
@@ -17,7 +16,7 @@ import type { ConsentView } from '../../src/core/consents';
  * What this screen is responsible for:
  * - show the account as the server describes it, including a suspended state;
  * - edit display fields only (name, avatar, city, timezone);
- * - show the consent history and let the user withdraw a consent.
+ * - point to the consent history; withdrawal lives on its own screen.
  *
  * What it never does: decide roles or permissions locally, send a user id, or
  * hide a withdrawal behind a toggle the server does not know about
@@ -30,6 +29,8 @@ interface MeData {
   account: AccountView | null;
   profile: ProfileView | null;
   consents: ConsentView[];
+  /** Just a count here; the full history is one tap away. */
+  activeConsentCount: number;
   editing: boolean;
   draftName: string;
   draftCity: string;
@@ -49,6 +50,7 @@ const pageOptions = {
     account: null as AccountView | null,
     profile: null as ProfileView | null,
     consents: [] as ConsentView[],
+    activeConsentCount: 0,
     editing: false,
     draftName: '',
     draftCity: '',
@@ -67,7 +69,13 @@ const pageOptions = {
     this.setData({ sessionState });
 
     if (sessionState !== 'signed-in') {
-      this.setData({ loading: false, account: null, profile: null, consents: [] });
+      this.setData({
+        loading: false,
+        account: null,
+        profile: null,
+        consents: [],
+        activeConsentCount: 0,
+      });
       return;
     }
 
@@ -82,6 +90,7 @@ const pageOptions = {
         account: describeAccount(me),
         profile,
         consents,
+        activeConsentCount: consents.filter((consent) => consent.active).length,
         draftName: profile.displayName,
         draftCity: profile.cityCode ?? '',
       });
@@ -145,31 +154,9 @@ const pageOptions = {
     }
   },
 
-  /**
-   * Withdraw a consent.
-   *
-   * Confirmed first: withdrawal is easy to trigger and hard to undo
-   * (`specs/10` §consent withdrawal), so it is never a single tap.
-   */
-  async onRevokeConsent(this: PageInstance, event: WechatMiniprogram.TouchEvent): Promise<void> {
-    const type = String(event.currentTarget.dataset.type ?? '') as ConsentTypeName;
-    if (type.length === 0) {
-      return;
-    }
-
-    const confirmed = await confirmRevoke();
-    if (!confirmed) {
-      return;
-    }
-
-    this.setData({ busy: true, error: '', notice: '' });
-    try {
-      await revokeConsent(ensureContext(), type);
-      const consents = await listConsents(ensureContext());
-      this.setData({ busy: false, consents, notice: '已撤回该同意。' });
-    } catch (error) {
-      this.setData({ busy: false, error: errorMessageOf(error) });
-    }
+  /** The history and the withdrawal right live on their own screen. */
+  onOpenConsents(this: PageInstance): void {
+    navigateTo('/pages/consents/consents');
   },
 
   async onSignOut(this: PageInstance): Promise<void> {
@@ -181,6 +168,7 @@ const pageOptions = {
       account: null,
       profile: null,
       consents: [],
+      activeConsentCount: 0,
       notice: '已退出登录。',
     });
   },
@@ -190,14 +178,3 @@ const pageOptions = {
 Page<MeData, { context: MentorContext }>(
   pageOptions as unknown as WechatMiniprogram.Page.Options<MeData, { context: MentorContext }>,
 );
-
-function confirmRevoke(): Promise<boolean> {
-  return new Promise((resolve) => {
-    wx.showModal({
-      title: '撤回同意',
-      content: '撤回后将不再处理对应信息，部分功能可能不可用。确定撤回吗？',
-      success: (result: { confirm?: boolean }) => resolve(result.confirm === true),
-      fail: () => resolve(false),
-    });
-  });
-}
