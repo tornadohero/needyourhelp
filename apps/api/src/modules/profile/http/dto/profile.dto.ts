@@ -37,7 +37,8 @@ export class UpdateProfileDto {
   @IsString()
   @MaxLength(32)
   @Matches(/^[A-Z0-9_-]+$/)
-  readonly cityCode?: string;
+  /** `null` clears the guardian's city; omit the field to leave it untouched. */
+  readonly cityCode?: string | null;
 
   @IsOptional()
   @IsString()

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   CITY_OPTIONS,
+  cityPickerCodeAt,
+  cityPickerIndexForCode,
+  cityPickerLabels,
   cityChoices,
   cityCodeAt,
   cityIndexOf,
@@ -93,5 +96,25 @@ describe('searchCities', () => {
     expect(searchCities('')).toHaveLength(8);
     expect(searchCities('').every((option) => option.code !== '')).toBe(true);
     expect(searchCities('there-is-no-such-city')).toEqual([]);
+  });
+});
+
+describe('city picker', () => {
+  it('shows Chinese names only, with a 不填写 row first', () => {
+    const labels = cityPickerLabels();
+    expect(labels[0]).toBe('不填写');
+    expect(labels).toContain('北京');
+    expect(labels).toContain('成都');
+    expect(labels.some((label) => /^[A-Z]+$/.test(label))).toBe(false);
+    expect(labels.some((label) => /[a-z]/.test(label))).toBe(false);
+  });
+
+  it('maps a picked Chinese label back to the code the API expects', () => {
+    const index = cityPickerIndexForCode('BEIJING');
+    expect(cityPickerLabels()[index]).toBe('北京');
+    expect(cityPickerCodeAt(index)).toBe('BEIJING');
+    expect(cityPickerCodeAt(0)).toBe('');
+    expect(cityPickerIndexForCode('')).toBe(0);
+    expect(cityPickerIndexForCode('UNKNOWN')).toBe(0);
   });
 });

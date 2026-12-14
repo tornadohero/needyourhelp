@@ -9,6 +9,13 @@ import type { SessionState } from '../../src/services/auth';
 import { getProfile, listConsents, updateProfile } from '../../src/services/profile';
 import type { ProfileView } from '../../src/services/profile';
 import type { ConsentView } from '../../src/core/consents';
+import {
+  cityName,
+  cityPickerCodeAt,
+  cityPickerIndexForCode,
+  cityPickerLabels,
+  cityPickerLabelAt,
+} from '../../src/core/cities';
 
 /**
  * 我的 / 隐私与设置（T029）— `specs/11` §Parent pages.
@@ -28,12 +35,18 @@ interface MeData {
   sessionState: SessionState;
   account: AccountView | null;
   profile: ProfileView | null;
+  /** Chinese label for the stored code. */
+  profileCityText: string;
   consents: ConsentView[];
   /** Just a count here; the full history is one tap away. */
   activeConsentCount: number;
   editing: boolean;
   draftName: string;
+  /** Stable code behind the Chinese picker label; empty means 不填写. */
   draftCity: string;
+  draftCityLabel: string;
+  cityPickerLabels: string[];
+  cityPickerIndex: number;
   busy: boolean;
   notice: string;
 }
@@ -42,6 +55,15 @@ type PageInstance = WechatMiniprogram.Page.Instance<MeData, { context: MentorCon
   load(): Promise<void>;
 };
 
+function cityFields(code: string): { code: string; label: string; index: number } {
+  const index = cityPickerIndexForCode(code);
+  return { code: cityPickerCodeAt(index), label: cityPickerLabelAt(index), index };
+}
+
+function displayCity(profile: ProfileView | null): string {
+  return profile?.cityCode ? cityName(profile.cityCode) : '未填写';
+}
+
 const pageOptions = {
   data: {
     loading: true,
@@ -49,11 +71,15 @@ const pageOptions = {
     sessionState: 'unknown' as SessionState,
     account: null as AccountView | null,
     profile: null as ProfileView | null,
+    profileCityText: '未填写',
     consents: [] as ConsentView[],
     activeConsentCount: 0,
     editing: false,
     draftName: '',
     draftCity: '',
+    draftCityLabel: '不填写',
+    cityPickerLabels: cityPickerLabels(),
+    cityPickerIndex: 0,
     busy: false,
     notice: '',
   },
@@ -73,6 +99,7 @@ const pageOptions = {
         loading: false,
         account: null,
         profile: null,
+        profileCityText: '未填写',
         consents: [],
         activeConsentCount: 0,
       });
@@ -85,14 +112,18 @@ const pageOptions = {
         getProfile(ensureContext()),
         listConsents(ensureContext()),
       ]);
+      const city = cityFields(profile.cityCode ?? '');
       this.setData({
         loading: false,
         account: describeAccount(me),
         profile,
+        profileCityText: displayCity(profile),
         consents,
         activeConsentCount: consents.filter((consent) => consent.active).length,
         draftName: profile.displayName,
-        draftCity: profile.cityCode ?? '',
+        draftCity: city.code,
+        draftCityLabel: city.label,
+        cityPickerIndex: city.index,
       });
     } catch (error) {
       this.setData({ loading: false, error: errorMessageOf(error) });
@@ -119,10 +150,13 @@ const pageOptions = {
 
   onCancelEdit(this: PageInstance): void {
     const profile = this.data.profile;
+    const city = cityFields(profile?.cityCode ?? '');
     this.setData({
       editing: false,
       draftName: profile?.displayName ?? '',
-      draftCity: profile?.cityCode ?? '',
+      draftCity: city.code,
+      draftCityLabel: city.label,
+      cityPickerIndex: city.index,
     });
   },
 
@@ -130,8 +164,14 @@ const pageOptions = {
     this.setData({ draftName: String(event.detail.value ?? '') });
   },
 
-  onCityInput(this: PageInstance, event: WechatMiniprogram.Input): void {
-    this.setData({ draftCity: String(event.detail.value ?? '') });
+  /** The picker shows 汉字 only; the code behind the row is what the API stores. */
+  onCityPick(this: PageInstance, event: WechatMiniprogram.PickerChange): void {
+    const index = Number(event.detail.value ?? 0);
+    this.setData({
+      cityPickerIndex: index,
+      draftCity: cityPickerCodeAt(index),
+      draftCityLabel: cityPickerLabelAt(index),
+    });
   },
 
   async onSave(this: PageInstance): Promise<void> {
@@ -143,12 +183,23 @@ const pageOptions = {
 
     this.setData({ busy: true, error: '', notice: '' });
     try {
-      // Only display fields: the server decides everything else.
+      // Only display fields: the server decides everything else. `null` clears
+      // the city when the user chose 不填写; omitting it would keep the old one.
       const profile = await updateProfile(ensureContext(), {
         displayName: name,
-        ...(this.data.draftCity.trim().length > 0 ? { cityCode: this.data.draftCity.trim() } : {}),
+        cityCode: this.data.draftCity === '' ? null : this.data.draftCity,
       });
-      this.setData({ busy: false, editing: false, profile, notice: '已保存。' });
+      const city = cityFields(profile.cityCode ?? '');
+      this.setData({
+        busy: false,
+        editing: false,
+        profile,
+        profileCityText: displayCity(profile),
+        draftCity: city.code,
+        draftCityLabel: city.label,
+        cityPickerIndex: city.index,
+        notice: '已保存。',
+      });
     } catch (error) {
       this.setData({ busy: false, error: errorMessageOf(error) });
     }
@@ -167,6 +218,7 @@ const pageOptions = {
       sessionState,
       account: null,
       profile: null,
+      profileCityText: '未填写',
       consents: [],
       activeConsentCount: 0,
       notice: '已退出登录。',

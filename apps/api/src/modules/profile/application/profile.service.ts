@@ -74,7 +74,7 @@ export class ProfileService {
         // The guardian profile is created on first use; it mirrors the account
         // display name because no separate guardian name is collected in V1.
         displayName: input.displayName ?? existing?.displayName ?? user.displayName,
-        cityCode: input.cityCode ?? existing?.cityCode ?? null,
+        cityCode: input.cityCode === undefined ? (existing?.cityCode ?? null) : input.cityCode,
         timezone: input.timezone ?? existing?.timezone ?? 'Asia/Shanghai',
       });
     }

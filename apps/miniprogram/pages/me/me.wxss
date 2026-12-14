@@ -55,6 +55,22 @@
   margin-bottom: 16rpx;
 }
 
+.field-label {
+  font-size: 26rpx;
+  color: var(--text);
+}
+
+.picker-value {
+  background: var(--card);
+  color: var(--text);
+}
+
+.field-hint {
+  margin: -6rpx 0 16rpx;
+  font-size: 24rpx;
+  color: var(--muted);
+}
+
 .notice {
   padding: 16rpx;
   margin-bottom: 16rpx;

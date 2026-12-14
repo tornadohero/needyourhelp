@@ -596,3 +596,37 @@ export function searchCities(query: string, limit = SEARCH_LIMIT): CityOption[] 
   );
   return scored.slice(0, limit).map((entry) => entry.option);
 }
+
+/**
+ * A plain `<picker>` for the profile page: the labels are Chinese names only —
+ * no pinyin, no codes — while the code behind each label stays the stable
+ * value the API stores. The first row clears the field.
+ */
+export interface CityPickerOption {
+  label: string;
+  code: string;
+}
+
+const CITY_PICKER_OPTIONS: readonly CityPickerOption[] = [
+  { label: '不填写', code: '' },
+  ...cityChoices().map((option) => ({ label: option.name, code: option.code })),
+];
+
+export function cityPickerLabels(): string[] {
+  return CITY_PICKER_OPTIONS.map((option) => option.label);
+}
+
+export function cityPickerCodeAt(index: number): string {
+  return CITY_PICKER_OPTIONS[index]?.code ?? '';
+}
+
+export function cityPickerLabelAt(index: number): string {
+  return CITY_PICKER_OPTIONS[index]?.label ?? '不填写';
+}
+
+export function cityPickerIndexForCode(code: string): number {
+  const found = CITY_PICKER_OPTIONS.findIndex(
+    (option) => option.code === code.trim().toUpperCase(),
+  );
+  return found < 0 ? 0 : found;
+}

@@ -216,6 +216,14 @@ describeWithDatabase('profile HTTP endpoints', () => {
 
     const reread = await request<ProfileBody>('GET', '/me/profile', { token });
     expect(reread.body.data.parentProfile?.cityCode).toBe('BEIJING');
+
+    // An explicit null clears it; omitting the field would leave it alone.
+    const cleared = await request<ProfileBody>('PUT', '/me/profile', {
+      token,
+      body: { cityCode: null },
+    });
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.data.parentProfile?.cityCode).toBeNull();
   });
 
   it('rejects client-supplied fields that are not part of the profile DTO', async () => {

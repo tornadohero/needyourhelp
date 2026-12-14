@@ -33,7 +33,7 @@ export interface ProfileView {
 export interface ProfileUpdate {
   displayName?: string;
   avatarUrl?: string;
-  cityCode?: string;
+  cityCode?: string | null;
   timezone?: string;
 }
 
