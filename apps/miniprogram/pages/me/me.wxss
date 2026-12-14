@@ -55,6 +55,18 @@
   margin-bottom: 16rpx;
 }
 
+.field-label {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: var(--text);
+}
+
+.field-hint {
+  margin: 8rpx 0 16rpx;
+  font-size: 24rpx;
+  color: var(--muted);
+}
+
 .notice {
   padding: 16rpx;
   margin-bottom: 16rpx;
