@@ -9,7 +9,6 @@ import type { SessionState } from '../../src/services/auth';
 import { getProfile, listConsents, updateProfile } from '../../src/services/profile';
 import type { ProfileView } from '../../src/services/profile';
 import type { ConsentView } from '../../src/core/consents';
-import { cityChoices, cityName } from '../../src/core/cities';
 
 /**
  * 我的 / 隐私与设置（T029）— `specs/11` §Parent pages.
@@ -29,8 +28,6 @@ interface MeData {
   sessionState: SessionState;
   account: AccountView | null;
   profile: ProfileView | null;
-  /** Chinese label for the stored city code. */
-  profileCityText: string;
   consents: ConsentView[];
   /** Just a count here; the full history is one tap away. */
   activeConsentCount: number;
@@ -45,10 +42,6 @@ type PageInstance = WechatMiniprogram.Page.Instance<MeData, { context: MentorCon
   load(): Promise<void>;
 };
 
-function displayCity(profile: ProfileView | null): string {
-  return profile?.cityCode ? cityName(profile.cityCode) : '未填写';
-}
-
 const pageOptions = {
   data: {
     loading: true,
@@ -56,7 +49,6 @@ const pageOptions = {
     sessionState: 'unknown' as SessionState,
     account: null as AccountView | null,
     profile: null as ProfileView | null,
-    profileCityText: '未填写',
     consents: [] as ConsentView[],
     activeConsentCount: 0,
     editing: false,
@@ -81,7 +73,6 @@ const pageOptions = {
         loading: false,
         account: null,
         profile: null,
-        profileCityText: '未填写',
         consents: [],
         activeConsentCount: 0,
       });
@@ -98,7 +89,6 @@ const pageOptions = {
         loading: false,
         account: describeAccount(me),
         profile,
-        profileCityText: displayCity(profile),
         consents,
         activeConsentCount: consents.filter((consent) => consent.active).length,
         draftName: profile.displayName,
@@ -140,9 +130,8 @@ const pageOptions = {
     this.setData({ draftName: String(event.detail.value ?? '') });
   },
 
-  /** The combobox selects a known code; never send typed Chinese to the API. */
-  onCityChange(this: PageInstance, event: WechatMiniprogram.CustomEvent<{ code: string }>): void {
-    this.setData({ draftCity: String(event.detail?.code ?? '') });
+  onCityInput(this: PageInstance, event: WechatMiniprogram.Input): void {
+    this.setData({ draftCity: String(event.detail.value ?? '') });
   },
 
   async onSave(this: PageInstance): Promise<void> {
@@ -151,28 +140,15 @@ const pageOptions = {
       this.setData({ error: '昵称不能为空。' });
       return;
     }
-    const city = this.data.draftCity.trim();
-    // Last line of defence: a half-typed name must never reach the DTO, which
-    // only accepts the stable uppercase city code.
-    if (city.length > 0 && !cityChoices().some((option) => option.code === city)) {
-      this.setData({ error: '请从下拉列表中选择城市。' });
-      return;
-    }
 
     this.setData({ busy: true, error: '', notice: '' });
     try {
       // Only display fields: the server decides everything else.
       const profile = await updateProfile(ensureContext(), {
         displayName: name,
-        ...(city.length > 0 ? { cityCode: city } : {}),
+        ...(this.data.draftCity.trim().length > 0 ? { cityCode: this.data.draftCity.trim() } : {}),
       });
-      this.setData({
-        busy: false,
-        editing: false,
-        profile,
-        profileCityText: displayCity(profile),
-        notice: '已保存。',
-      });
+      this.setData({ busy: false, editing: false, profile, notice: '已保存。' });
     } catch (error) {
       this.setData({ busy: false, error: errorMessageOf(error) });
     }
@@ -191,7 +167,6 @@ const pageOptions = {
       sessionState,
       account: null,
       profile: null,
-      profileCityText: '未填写',
       consents: [],
       activeConsentCount: 0,
       notice: '已退出登录。',

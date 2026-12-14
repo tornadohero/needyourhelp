@@ -32,20 +32,14 @@
 
       <view wx:if="{{!editing}}">
         <view>昵称：{{profile.displayName}}</view>
-        <view>城市：{{profileCityText}}</view>
+        <view>城市：{{profile.cityCode ? profile.cityCode : '未填写'}}</view>
         <view class="hint">时区：{{profile.timezone}}</view>
         <button class="button" size="mini" bindtap="onEdit">编辑</button>
       </view>
 
       <view wx:else>
         <input class="input" value="{{draftName}}" placeholder="昵称" bindinput="onNameInput" />
-        <view class="field-label">所在城市（可选）</view>
-        <city-combobox
-          code="{{draftCity}}"
-          placeholder="可输入搜索，如成都 / chengdu"
-          bind:change="onCityChange"
-        />
-        <view class="field-hint">输入城市名、拼音，或从下拉列表中选择</view>
+        <input class="input" value="{{draftCity}}" placeholder="城市代码，如 BEIJING" bindinput="onCityInput" />
         <button class="button" size="mini" loading="{{busy}}" bindtap="onSave">保存</button>
         <button class="button" size="mini" bindtap="onCancelEdit">取消</button>
       </view>

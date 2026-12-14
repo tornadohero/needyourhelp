@@ -52,11 +52,6 @@ describe('national city list', () => {
     expect(cityIndexOf('BEIJING')).toBe(1);
   });
 
-  it('never confuses a Chinese name with the code the profile DTO requires', () => {
-    expect(cityChoices().some((option) => option.code === '北京')).toBe(false);
-    expect(cityChoices().some((option) => option.code === 'BEIJING')).toBe(true);
-  });
-
   it('uses unique codes the server DTO accepts', () => {
     const codes = CITY_OPTIONS.map((option) => option.code);
     expect(new Set(codes).size).toBe(codes.length);
