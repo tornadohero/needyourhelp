@@ -7,7 +7,12 @@
     </view>
     <view class="roles">
       <text class="chip {{role === 'parent' ? 'chip-on' : ''}}" data-role="parent" bindtap="onSwitchRole">家长</text>
-      <text class="chip {{role === 'provider' ? 'chip-on' : ''}}" data-role="provider" bindtap="onSwitchRole">导师</text>
+      <text
+        wx:if="{{showProviderSwitch}}"
+        class="chip {{role === 'provider' ? 'chip-on' : ''}}"
+        data-role="provider"
+        bindtap="onSwitchRole"
+      >导师</text>
     </view>
   </view>
 

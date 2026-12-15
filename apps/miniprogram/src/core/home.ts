@@ -11,6 +11,15 @@ import type { OrderStatusName } from '@mentor/api-contracts';
 
 export type HomeRole = 'parent' | 'provider';
 
+/**
+ * The mentor switch is a role the account actually has, not an invitation to
+ * apply. A plain parent has no provider profile, so showing a "导师" chip that
+ * only toasts "还不是导师" is noise.
+ */
+export function canSwitchToProvider(hasDesk: boolean): boolean {
+  return hasDesk;
+}
+
 /** What a card asks the user to do. `view` means "there is nothing to do yet". */
 export type HomeAction = 'pay' | 'wait' | 'confirm' | 'start' | 'complete' | 'view';
 

@@ -1,6 +1,7 @@
 import { ensureContext } from '../../src/app-context';
 import type { MentorContext } from '../../src/app-context';
 import { errorMessageOf } from '../../src/core/errors';
+import { canSwitchToProvider } from '../../src/core/home';
 import type { HomeRole, NextActionView } from '../../src/core/home';
 import { confirm, navigateTo, showToast } from '../../src/platform/wechat';
 import { ensureSession } from '../../src/services/auth';
@@ -33,6 +34,8 @@ interface HomeData {
   displayName: string;
   role: HomeRole;
   hasDesk: boolean;
+  /** A plain parent has no reason to see a "导师" switch that only toasts. */
+  showProviderSwitch: boolean;
   deskName: string;
   items: NextActionView[];
   today: NextActionView[];
@@ -72,6 +75,7 @@ const pageOptions = {
     displayName: '',
     role: 'parent',
     hasDesk: false,
+    showProviderSwitch: false,
     deskName: '',
     items: [] as NextActionView[],
     today: [] as NextActionView[],
@@ -118,6 +122,7 @@ const pageOptions = {
         displayName: home.displayName,
         role: home.role,
         hasDesk: home.desk !== null,
+        showProviderSwitch: canSwitchToProvider(home.desk !== null),
         deskName: home.desk?.publicName ?? '',
         items: home.role === 'parent' ? home.parentToDo : home.providerToDo,
         today: home.today,

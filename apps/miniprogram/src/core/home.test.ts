@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildToDo, buildToday, isPending, isSameDay, isUrgent, whenText } from './home';
+import {
+  buildToDo,
+  buildToday,
+  canSwitchToProvider,
+  isPending,
+  isSameDay,
+  isUrgent,
+  whenText,
+} from './home';
 import type { HomeOrderLike } from './home';
 
 const NOW = new Date('2026-10-30T10:00:00');
@@ -125,5 +133,15 @@ describe('buildToday', () => {
 
     expect(today).toHaveLength(1);
     expect(today[0]?.orderId).toBe('today');
+  });
+});
+
+describe('role switch', () => {
+  it('hides the mentor chip for a plain parent', () => {
+    expect(canSwitchToProvider(false)).toBe(false);
+  });
+
+  it('shows it once the account has a provider profile', () => {
+    expect(canSwitchToProvider(true)).toBe(true);
   });
 });
