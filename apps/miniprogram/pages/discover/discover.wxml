@@ -40,7 +40,7 @@
       </view>
     </view>
     <view wx:if="{{loadingMore}}" class="state">正在加载更多…</view>
-    <view wx:elif="{{!hasMore}}" class="hint">已经到底了。</view>
+    <view wx:elif="{{!hasMore}}" class="hint end-note">已经到底了。</view>
   </block>
 
   <view wx:if="{{showFilter}}" class="sheet">
