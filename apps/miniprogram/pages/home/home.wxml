@@ -185,18 +185,6 @@
       </view>
     </view>
 
-    <view class="section">
-      <view class="section-title">快捷入口</view>
-      <view class="entries">
-        <view class="entry" bindtap="onOpenDiscover">发现导师</view>
-        <view class="entry" bindtap="onOpenOrders">我的订单</view>
-        <view class="entry" bindtap="onOpenMessages">
-          消息<text wx:if="{{conversations > 0}}" class="dot">{{conversations}}</text>
-        </view>
-        <view class="entry" bindtap="onOpenDesk">导师工作台</view>
-      </view>
-    </view>
-
     <view class="safety">通过平台沟通与支付，权益才有保障。</view>
   </block>
 

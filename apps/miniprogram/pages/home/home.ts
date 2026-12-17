@@ -170,14 +170,6 @@ const pageOptions = {
     wx.switchTab({ url: '/pages/discover/discover' });
   },
 
-  onOpenOrders(): void {
-    wx.switchTab({ url: '/pages/orders/orders' });
-  },
-
-  onOpenMessages(): void {
-    wx.switchTab({ url: '/pages/messages/messages' });
-  },
-
   onOpenDesk(): void {
     navigateTo('/pages/provider-desk/provider-desk');
   },

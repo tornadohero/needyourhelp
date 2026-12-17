@@ -119,33 +119,6 @@
   color: var(--brand-deep);
 }
 
-/* Four entries, two by two: the rest of the app is one tap away. */
-.entries {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16rpx;
-}
-
-.entry {
-  flex: 1 1 44%;
-  padding: 26rpx 20rpx;
-  border-radius: 18rpx;
-  background: var(--card);
-  border: 1rpx solid var(--border);
-  font-size: 28rpx;
-  color: var(--text);
-  text-align: center;
-}
-
-.dot {
-  margin-left: 10rpx;
-  padding: 2rpx 14rpx;
-  border-radius: 999rpx;
-  background: var(--brand-tint);
-  color: var(--brand-deep);
-  font-size: 20rpx;
-}
-
 .safety {
   margin-top: 32rpx;
   text-align: center;
