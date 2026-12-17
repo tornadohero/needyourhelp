@@ -19,6 +19,7 @@ page {
 
   --text: #33412b;
   --muted: #8b9b7b;
+  --faint: #b4c2a3;
   --notice: #b0703c;
   --success: #5f9327;
 
