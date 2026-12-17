@@ -32,6 +32,8 @@ export interface ProviderSearchQuery {
   capabilityType?: CapabilityType | null;
   subjectCode?: string | null;
   gradeCode?: string | null;
+  /** Free-text hint matched against public name, headline, bio and services. */
+  keyword?: string | null;
   deliveryMode?: DeliveryMode | null;
   /** Minor units; the filters bound the price of a published service. */
   minPriceMinor?: number | null;

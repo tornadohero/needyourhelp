@@ -27,8 +27,8 @@ import type { ProviderRowView } from '../../src/core/provider-view';
  * 发现导师（T030）— `specs/11` §Parent pages：Tutor search / Filter sheet / Tutor list.
  *
  * The screen shows what the server answers: a bounded, filtered, paginated list.
- * There is no keyword search because the API has no keyword field — the filters
- * that exist are the ones offered here, and nothing is filtered client-side.
+ * Keyword search is one of the server-side filters; the list is never narrowed
+ * on the client.
  */
 interface DiscoverData {
   loading: boolean;
@@ -263,6 +263,10 @@ const pageOptions = {
     }
     const draft = { ...this.data.draft, minCompletedOrders: minimum };
     this.setData({ lessonsIndex: index, draft, ...labelTexts(draft) });
+  },
+
+  onKeywordInput(this: PageInstance, event: WechatMiniprogram.Input): void {
+    this.setData({ draft: { ...this.data.draft, keyword: String(event.detail.value ?? '') } });
   },
 
   onSubjectInput(this: PageInstance, event: WechatMiniprogram.Input): void {

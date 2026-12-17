@@ -37,6 +37,7 @@ Query:
 - providerType
 - subject
 - grade
+- keyword（公开文本搜索：姓名、headline、bio、已发布服务标题与描述；最多 64 字符）
 - deliveryMode
 - minPrice
 - maxPrice

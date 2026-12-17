@@ -59,15 +59,27 @@ describe('describeSearchItem', () => {
     expect(describeSearchItem(item())).toMatchObject({
       name: '李老师',
       cityText: '北京',
-      ratingText: '4.5 分 · 12 条',
+      ratingText: '4.5 分',
+      reviewText: '12 条家长评价',
       completedText: '30 次完成',
       fromPriceText: '¥200.00 起',
+      serviceModeText: '线上授课',
     });
+  });
+
+  it('shows the public capability type without claiming a verification level', () => {
+    const view = describeSearchItem(
+      item({
+        capabilities: [{ capabilityType: 'STUDENT_TUTOR', verificationLevel: 'BASIC' }],
+      }),
+    );
+    expect(view.capabilityText).toBe('大学生家教');
   });
 
   it('never invents a rating or a price', () => {
     const view = describeSearchItem(item({ ratingAvg: null, ratingCount: 0, minPriceMinor: null }));
-    expect(view.ratingText).toBe('暂无评价');
+    expect(view.ratingText).toBe('暂无评分');
+    expect(view.reviewText).toBe('暂无家长评价');
     expect(view.fromPriceText).toBe('暂无在售服务');
   });
 });

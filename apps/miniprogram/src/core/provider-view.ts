@@ -24,26 +24,51 @@ export interface ProviderRowView {
   id: string;
   name: string;
   headline: string;
+  bio: string;
   cityText: string;
   ratingText: string;
+  reviewText: string;
   completedText: string;
   fromPriceText: string;
+  /** Only capabilities the public DTO actually exposes. */
+  capabilityText: string;
+  /** The public profile's declared service mode, not a client-side guess. */
+  serviceModeText: string;
 }
 
+const CAPABILITY_LABELS: Record<string, string> = {
+  STUDENT_TUTOR: '大学生家教',
+  GRADUATE_TUTOR: '研究生家教',
+  PHD_TUTOR: '博士家教',
+  TEACHER: '教师',
+  CAREER_MENTOR: '职业导师',
+};
+
+const SERVICE_MODE_LABELS: Record<string, string> = {
+  ONLINE: '线上授课',
+  OFFLINE: '线下授课',
+  HYBRID: '线上+线下',
+};
+
 export function describeSearchItem(item: ProviderSearchItemResponse): ProviderRowView {
+  const capability = item.capabilities.find((entry) => CAPABILITY_LABELS[entry.capabilityType]);
   return {
     id: item.id,
     name: item.publicName,
     headline: item.headline ?? '',
+    bio: item.bio ?? '',
     cityText: cityName(item.cityCode),
     ratingText:
       item.ratingCount > 0 && item.ratingAvg !== null
-        ? `${item.ratingAvg.toFixed(1)} 分 · ${item.ratingCount} 条`
-        : '暂无评价',
+        ? `${item.ratingAvg.toFixed(1)} 分`
+        : '暂无评分',
+    reviewText: item.ratingCount > 0 ? `${item.ratingCount} 条家长评价` : '暂无家长评价',
     completedText: `${item.completedOrderCount} 次完成`,
     // The cheapest published service, as the server calculated it.
     fromPriceText:
       item.minPriceMinor === null ? '暂无在售服务' : `${formatMoney(item.minPriceMinor)} 起`,
+    capabilityText: capability ? (CAPABILITY_LABELS[capability.capabilityType] ?? '') : '',
+    serviceModeText: SERVICE_MODE_LABELS[item.serviceMode] ?? item.serviceMode,
   };
 }
 

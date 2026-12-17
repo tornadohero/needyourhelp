@@ -47,6 +47,13 @@ describe('the new hard filters', () => {
     expect(summary).toContain('距离 同城线下');
     expect(summary).toContain('评分 4.5 分以上');
   });
+
+  it('sends a trimmed keyword and summarises it', () => {
+    const filter = normalizeFilter({ keyword: '  北京大学数学  ' });
+    expect(filter.keyword).toBe('北京大学数学');
+    expect(toSearchQuery(filter).keyword).toBe('北京大学数学');
+    expect(filterSummary(filter)).toContain('搜索 北京大学数学');
+  });
 });
 
 describe('normalizeFilter', () => {
@@ -60,6 +67,11 @@ describe('normalizeFilter', () => {
     const filter = normalizeFilter({ city: ' beijing ', subject: 'math' });
     expect(filter.city).toBe('BEIJING');
     expect(filter.subject).toBe('MATH');
+  });
+
+  it('trims and bounds the keyword to the server limit', () => {
+    expect(normalizeFilter({ keyword: '  数学  ' }).keyword).toBe('数学');
+    expect(normalizeFilter({ keyword: 'x'.repeat(100) }).keyword).toHaveLength(64);
   });
 
   it('drops a delivery mode or sort the API does not define', () => {

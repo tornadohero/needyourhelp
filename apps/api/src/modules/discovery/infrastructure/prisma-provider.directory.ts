@@ -152,6 +152,20 @@ function buildWhere(query: ProviderSearchQuery): Prisma.ProviderProfileWhereInpu
   if (query.capabilityType) {
     conditions.push({ capabilities: { some: { capabilityType: query.capabilityType } } });
   }
+  if (query.keyword !== null && query.keyword !== undefined) {
+    // School / major live in the free-text headline and bio in V1; matching
+    // them here keeps the search honest about what the platform stores.
+    const contains: Prisma.StringFilter = { contains: query.keyword, mode: 'insensitive' };
+    conditions.push({
+      OR: [
+        { publicName: contains },
+        { headline: contains },
+        { bio: contains },
+        { services: { some: { title: contains } } },
+        { services: { some: { description: contains } } },
+      ],
+    });
+  }
   if (query.minRating !== null && query.minRating !== undefined) {
     conditions.push({ ratingAvg: { gte: query.minRating } });
   }

@@ -8,6 +8,7 @@ import {
   IsString,
   Matches,
   Max,
+  MaxLength,
   Min,
 } from 'class-validator';
 
@@ -69,6 +70,16 @@ export class ProviderSearchQueryDto {
   @IsString()
   @Matches(CODE_PATTERN)
   readonly grade?: string;
+
+  /**
+   * Free text over public name / headline / bio / service title. School and
+   * major are not structured fields in V1, so they are searched where tutors
+   * actually write them — in the headline and bio.
+   */
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  readonly keyword?: string;
 
   @IsOptional()
   @IsEnum(DELIVERY_MODES)

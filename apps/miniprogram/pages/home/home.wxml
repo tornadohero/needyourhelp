@@ -10,7 +10,17 @@
     </view>
   </view>
 
-  <view class="search" bindtap="onOpenDiscover">🔍 搜索老师、学校、科目</view>
+  <view class="search">
+    <input
+      class="search-input"
+      value="{{searchKeyword}}"
+      placeholder="搜索学校、专业、科目、老师或区域"
+      confirm-type="search"
+      bindinput="onSearchInput"
+      bindconfirm="onSearch"
+    />
+    <text class="search-button" bindtap="onSearch">搜索</text>
+  </view>
 
   <view wx:if="{{loading}}" class="state">正在加载…</view>
 
@@ -26,12 +36,13 @@
 
   <block wx:else>
     <view class="banner">
-      <view class="banner-title">为孩子找到优秀的大学生导师</view>
-      <view class="banner-sub">名校大学生 · 研究生 · 海外留学生</view>
+      <view class="banner-title">找一位优秀的大学生家教</view>
+      <view class="banner-sub">名校大学生 · 研究生 · 海外留学生，按科目、年级与区域匹配。</view>
       <view class="banner-actions">
         <view class="banner-btn" bindtap="onOpenDiscover">立即找老师 →</view>
-        <view class="banner-note">也可以发布需求，让老师主动联系</view>
+        <view class="banner-btn ghost" bindtap="onPublishDemand">发布家教需求</view>
       </view>
+      <view class="banner-note">家教需求发布暂未开放；当前可通过“找老师”直接筛选联系。</view>
     </view>
 
     <view class="section">
@@ -67,36 +78,47 @@
           <view class="avatar">🎓</view>
           <view class="tutor-main">
             <view class="tutor-name">{{item.name}}</view>
-            <view class="tutor-meta">{{item.headline}}</view>
-            <view class="tutor-desc">{{item.cityText}} · {{item.completedText}}</view>
+            <view wx:if="{{item.headline}}" class="tutor-meta">{{item.headline}}</view>
+            <view class="tutor-desc">{{item.cityText}} · {{item.capabilityText}} · {{item.completedText}}</view>
           </view>
-          <view class="verified">已认证</view>
+          <view class="verified">平台可查</view>
+        </view>
+        <view wx:if="{{item.bio}}" class="tutor-bio">{{item.bio}}</view>
+        <view class="tutor-tags">
+          <text wx:if="{{item.serviceModeText}}" class="tutor-tag">{{item.serviceModeText}}</text>
+          <text class="tutor-tag">{{item.ratingText}}</text>
+          <text class="tutor-tag">{{item.reviewText}}</text>
         </view>
         <view class="tutor-foot">
-          <text>{{item.ratingText}} · {{item.fromPriceText}}</text>
+          <text>参考价格 {{item.fromPriceText}}</text>
           <text class="detail">查看详情 ›</text>
         </view>
       </view>
+      <view class="field-note">学校、学历、专业、擅长科目与授课区域由导师在简介和服务中自行填写，平台未将其结构化为认证字段；以导师详情页为准。</view>
     </view>
 
     <view class="section">
       <view class="section-head">
         <text class="section-title strong">热门家教需求</text>
-        <text class="more" bindtap="onOpenDiscover">更多 ›</text>
+        <text class="more" bindtap="onPublishDemand">发布需求 ›</text>
       </view>
-      <view class="demand-card">
-        <view class="demand-title">上海 · 徐汇区 · 高二数学</view>
-        <view class="demand-desc">需要数学专业大学生，周末线下辅导</view>
-        <view class="demand-status">示例需求 · 需求广场即将上线</view>
+      <view class="demand-card" wx:for="{{demandExamples}}" wx:key="title">
+        <view class="demand-title">{{item.title}}</view>
+        <view class="demand-desc">{{item.detail}}</view>
+        <view class="demand-status">{{item.suggestion}}</view>
       </view>
+      <view class="field-note">以上是供需匹配示例，不是真实订单；V1 暂未开放需求发布与需求广场。</view>
     </view>
 
     <view class="section">
-      <view class="section-title strong">在线家教 / 线下家教</view>
-      <view class="mode-card" bindtap="onOpenDiscover">
-        <view class="mode-title">根据孩子的学习情况，选择适合的授课方式。</view>
-        <view class="mode-tags"><text>在线辅导</text><text>上门家教</text></view>
+      <view class="section-title strong">平台保障</view>
+      <view class="assurance-grid">
+        <view class="assurance" wx:for="{{assurances}}" wx:key="title">
+          <view class="assurance-title">{{item.title}}</view>
+          <view class="assurance-detail">{{item.detail}}</view>
+        </view>
       </view>
+      <view class="field-note">以上说明对应平台已实现的审核、资金与消息规则；认证标签仅代表材料进入审核，不代表学历或身份真实性的最终背书。</view>
     </view>
 
     <view wx:if="{{role === 'provider' && (today.length > 0 || items.length > 0)}}" class="section">

@@ -51,6 +51,7 @@ export class DiscoveryController {
           city: query.city,
           subject: query.subject,
           grade: query.grade,
+          keyword: query.keyword,
           deliveryMode: query.deliveryMode,
           minPrice: query.minPrice,
           maxPrice: query.maxPrice,

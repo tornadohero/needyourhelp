@@ -44,8 +44,13 @@ interface HomeData {
   busy: boolean;
 
   // Marketplace landing sections.
+  searchKeyword: string;
   quickCategories: typeof QUICK_CATEGORIES;
   featuredProviders: ProviderRowView[];
+  /** Illustrative demand examples; V1 has no demand-posting API. */
+  demandExamples: { title: string; detail: string; suggestion: string }[];
+  /** Public guarantees, each tied to implemented platform behaviour. */
+  assurances: { title: string; detail: string }[];
 
   // P1
   continueSearch:
@@ -84,8 +89,27 @@ const pageOptions = {
     conversations: 0,
     database: 'unknown',
     busy: false,
+    searchKeyword: '',
     quickCategories: QUICK_CATEGORIES,
     featuredProviders: [] as ProviderRowView[],
+    demandExamples: [
+      {
+        title: '北京 · 海淀 · 初二数学',
+        detail: '希望找数学专业大学生，周末线下辅导。',
+        suggestion: '可在搜索框输入“数学”，或按年级筛选后联系老师。',
+      },
+      {
+        title: '上海 · 徐汇 · 高一英语',
+        detail: '希望找英语专业大学生，线上辅导。',
+        suggestion: '可在发现页选择线上授课并搜索“英语”。',
+      },
+    ],
+    assurances: [
+      { title: '学历认证', detail: '导师可提交学历材料并进入审核流程。' },
+      { title: '身份审核', detail: '导师身份需通过平台审核后才可展示服务。' },
+      { title: '交易保障', detail: '订单与支付由平台记录；退款按平台规则处理。' },
+      { title: '平台服务', detail: '消息与评价留痕，可举报和屏蔽异常用户。' },
+    ],
     continueSearch: null,
     pendingReviews: [] as PendingReviewView[],
     reputation: null,
@@ -158,6 +182,22 @@ const pageOptions = {
   },
 
   onOpenDiscover(): void {
+    wx.switchTab({ url: '/pages/discover/discover' });
+  },
+
+  onSearchInput(this: PageInstance, event: WechatMiniprogram.Input): void {
+    this.setData({ searchKeyword: String(event.detail.value ?? '') });
+  },
+
+  /** Search tutors on the discovery tab; demands are only an example in V1. */
+  onSearch(this: PageInstance): void {
+    const keyword = this.data.searchKeyword.trim().slice(0, 64);
+    writeStored(LAST_FILTER_KEY, normalizeFilter({ ...DEFAULT_FILTER, keyword }));
+    wx.switchTab({ url: '/pages/discover/discover' });
+  },
+
+  /** V1 has no demand-posting API yet; this opens the tutor discovery list. */
+  onPublishDemand(): void {
     wx.switchTab({ url: '/pages/discover/discover' });
   },
 

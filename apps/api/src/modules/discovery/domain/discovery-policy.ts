@@ -19,6 +19,16 @@ export const MIN_PRICE_FILTER_MINOR = 0;
 export const MAX_PRICE_FILTER_MINOR = MAX_SERVICE_PRICE_MINOR;
 
 const CODE_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+const MAX_KEYWORD_LENGTH = 64;
+
+/** A keyword is a short hint, never a way to scan an unbounded result set. */
+function normalizeKeyword(value: string | undefined): string | null {
+  if (typeof value !== 'string') {
+    return null;
+  }
+  const trimmed = value.trim().slice(0, MAX_KEYWORD_LENGTH);
+  return trimmed.length > 0 ? trimmed : null;
+}
 
 /** Filters as they arrive from the HTTP layer, before the server fixes them. */
 export interface RawProviderSearchQuery {
@@ -27,6 +37,7 @@ export interface RawProviderSearchQuery {
   providerType?: string;
   subject?: string;
   grade?: string;
+  keyword?: string;
   deliveryMode?: string;
   minPrice?: number;
   maxPrice?: number;
@@ -88,6 +99,7 @@ export function normalizeSearchQuery(input: RawProviderSearchQuery): ProviderSea
     capabilityType: (input.providerType as ProviderSearchQuery['capabilityType']) ?? null,
     subjectCode: normalizeCode(input.subject, 'subject'),
     gradeCode: normalizeCode(input.grade, 'grade'),
+    keyword: normalizeKeyword(input.keyword),
     deliveryMode: (input.deliveryMode as ProviderSearchQuery['deliveryMode']) ?? null,
     minPriceMinor,
     maxPriceMinor,

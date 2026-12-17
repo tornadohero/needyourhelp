@@ -18,16 +18,18 @@ export const PROVIDER_SORTS = ['relevance', 'rating', 'newest'] as const;
 /**
  * Search filters for `GET /providers` (T030).
  *
- * These are exactly the filters the API documents — no keyword, no full-text
- * field, because the server does not implement one (`specs/05` §Discovery).
- * Inventing a client-side "search" that silently drops results would be worse
- * than showing the filters that really exist.
+ * The free-text `keyword` maps to the server's bounded public search over name,
+ * headline, bio and service title/description. School and major are not
+ * structured public fields in V1, so a keyword mentioning them only matches
+ * where tutors actually wrote them. No filtering is done client-side.
  */
 export interface ProviderFilter {
   domain: ProviderTypeName;
   city: string;
   subject: string;
   grade: string;
+  /** Free-text hint over name / headline / bio / service title. */
+  keyword: string;
   deliveryMode: DeliveryModeName | '';
   verifiedOnly: boolean;
   minPrice: number | null;
@@ -43,6 +45,7 @@ export const DEFAULT_FILTER: ProviderFilter = {
   city: '',
   subject: '',
   grade: '',
+  keyword: '',
   deliveryMode: '',
   verifiedOnly: false,
   minPrice: null,
@@ -77,6 +80,7 @@ export function normalizeFilter(filter: Partial<ProviderFilter> = {}): ProviderF
   const city = merged.city.trim().toUpperCase();
   const subject = merged.subject.trim().toUpperCase();
   const grade = merged.grade.trim().toUpperCase();
+  const keyword = typeof merged.keyword === 'string' ? merged.keyword.trim().slice(0, 64) : '';
 
   let minPrice = isMoney(merged.minPrice) ? Math.trunc(merged.minPrice) : null;
   let maxPrice = isMoney(merged.maxPrice) ? Math.trunc(merged.maxPrice) : null;
@@ -91,6 +95,7 @@ export function normalizeFilter(filter: Partial<ProviderFilter> = {}): ProviderF
     city,
     subject,
     grade,
+    keyword,
     deliveryMode: isDeliveryMode(merged.deliveryMode) ? merged.deliveryMode : '',
     verifiedOnly: merged.verifiedOnly === true,
     minPrice,
@@ -124,6 +129,9 @@ export function toSearchQuery(filter: ProviderFilter): Record<string, string | n
   }
   if (filter.grade.length > 0) {
     query.grade = filter.grade;
+  }
+  if (filter.keyword.length > 0) {
+    query.keyword = filter.keyword;
   }
   if (filter.deliveryMode.length > 0) {
     query.deliveryMode = filter.deliveryMode;
@@ -171,6 +179,9 @@ export function filterSummary(filter: ProviderFilter): string[] {
   }
   if (filter.grade.length > 0) {
     chips.push(`年级 ${filter.grade}`);
+  }
+  if (filter.keyword.length > 0) {
+    chips.push(`搜索 ${filter.keyword}`);
   }
   if (filter.deliveryMode.length > 0) {
     const modeText =

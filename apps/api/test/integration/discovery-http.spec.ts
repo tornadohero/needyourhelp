@@ -387,6 +387,30 @@ describeWithDatabase('discovery HTTP endpoints', () => {
     expect(verified.body.data.items.map((item) => item.id)).toEqual([visible]);
   });
 
+  it('filters by a capped public keyword on name, bio and published services', async () => {
+    const byBio = await request<{ data: { items: { id: string }[] } }>(
+      'GET',
+      `/providers?keyword=${encodeURIComponent('十年')}`,
+    );
+    expect(byBio.status).toBe(200);
+    expect(byBio.body.data.items.map((item) => item.id)).toContain(visible);
+
+    const byService = await request<{ data: { items: { id: string }[] } }>(
+      'GET',
+      `/providers?keyword=${encodeURIComponent('数学一对一')}`,
+    );
+    expect(byService.body.data.items.map((item) => item.id)).toContain(visible);
+
+    const noMatch = await request<{ data: { items: { id: string }[] } }>(
+      'GET',
+      `/providers?keyword=${encodeURIComponent('不存在的关键词')}`,
+    );
+    expect(noMatch.body.data.items).toHaveLength(0);
+
+    const tooLong = await request<{ data: unknown }>('GET', `/providers?keyword=${'x'.repeat(65)}`);
+    expect(tooLong.status).toBe(400);
+  });
+
   it('shows a discoverable provider with its published services only', async () => {
     const response = await request<{
       data: { id: string; services: { title: string; status: string }[] };

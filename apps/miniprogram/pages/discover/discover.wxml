@@ -74,6 +74,7 @@
       </picker>
     </view>
 
+    <input class="input" value="{{draft.keyword}}" placeholder="关键词：学校 / 专业 / 科目 / 老师 / 区域" bindinput="onKeywordInput" />
     <input class="input" value="{{draft.subject}}" placeholder="科目代码，如 MATH" bindinput="onSubjectInput" />
     <input class="input" value="{{draft.grade}}" placeholder="年级代码，如 G7" bindinput="onGradeInput" />
     <input class="input" value="{{draft.minPrice}}" placeholder="最低价（分）" bindinput="onMinPriceInput" />

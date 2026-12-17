@@ -6,13 +6,13 @@ import { QUICK_CATEGORIES } from './quick-categories';
 describe('home quick categories', () => {
   it('offers the eight shortcuts from the home design', () => {
     expect(QUICK_CATEGORIES.map((category) => category.label)).toEqual([
+      '小学',
+      '初中',
+      '高中',
       '数学',
       '物理',
       '化学',
       '英语',
-      '语文',
-      '高中',
-      '初中',
       '全部科目',
     ]);
   });
@@ -23,7 +23,10 @@ describe('home quick categories', () => {
       expect(filter.domain).toBe('TUTORING');
       expect(() => normalizeFilter(filter)).not.toThrow();
     }
-    expect(normalizeFilter({ ...DEFAULT_FILTER, ...QUICK_CATEGORIES[0]?.filter }).subject).toBe(
+    expect(normalizeFilter({ ...DEFAULT_FILTER, ...QUICK_CATEGORIES[0]?.filter }).grade).toBe(
+      'PRIMARY_3',
+    );
+    expect(normalizeFilter({ ...DEFAULT_FILTER, ...QUICK_CATEGORIES[3]?.filter }).subject).toBe(
       'MATH',
     );
     expect(normalizeFilter({ ...DEFAULT_FILTER, ...QUICK_CATEGORIES[7]?.filter }).subject).toBe('');
