@@ -1,4 +1,9 @@
-import type { DeliveryModeName, ProviderSortName, ProviderTypeName } from '@mentor/api-contracts';
+import type {
+  CapabilityTypeName,
+  DeliveryModeName,
+  ProviderSortName,
+  ProviderTypeName,
+} from '@mentor/api-contracts';
 
 import { cityName } from './cities';
 
@@ -14,6 +19,21 @@ import { cityName } from './cities';
  */
 export const DELIVERY_MODES = ['ONLINE', 'OFFLINE', 'HYBRID'] as const;
 export const PROVIDER_SORTS = ['relevance', 'rating', 'newest'] as const;
+export const CAPABILITY_TYPES = [
+  'STUDENT_TUTOR',
+  'GRADUATE_TUTOR',
+  'PHD_TUTOR',
+  'TEACHER',
+  'CAREER_MENTOR',
+] as const;
+
+const CAPABILITY_LABELS: Record<CapabilityTypeName, string> = {
+  STUDENT_TUTOR: '大学生家教',
+  GRADUATE_TUTOR: '研究生家教',
+  PHD_TUTOR: '博士家教',
+  TEACHER: '教师',
+  CAREER_MENTOR: '职业导师',
+};
 
 /**
  * Search filters for `GET /providers` (T030).
@@ -25,6 +45,8 @@ export const PROVIDER_SORTS = ['relevance', 'rating', 'newest'] as const;
  */
 export interface ProviderFilter {
   domain: ProviderTypeName;
+  /** The API's `providerType`: a capability such as `STUDENT_TUTOR`. */
+  providerType: CapabilityTypeName | '';
   city: string;
   subject: string;
   grade: string;
@@ -42,6 +64,7 @@ export interface ProviderFilter {
 
 export const DEFAULT_FILTER: ProviderFilter = {
   domain: 'TUTORING',
+  providerType: '',
   city: '',
   subject: '',
   grade: '',
@@ -54,6 +77,10 @@ export const DEFAULT_FILTER: ProviderFilter = {
   minCompletedOrders: null,
   sort: 'relevance',
 };
+
+function isCapabilityType(value: string): value is CapabilityTypeName {
+  return (CAPABILITY_TYPES as readonly string[]).includes(value);
+}
 
 function isDeliveryMode(value: string): value is DeliveryModeName {
   return (DELIVERY_MODES as readonly string[]).includes(value);
@@ -92,6 +119,7 @@ export function normalizeFilter(filter: Partial<ProviderFilter> = {}): ProviderF
 
   return {
     domain: merged.domain === 'CAREER' ? 'CAREER' : 'TUTORING',
+    providerType: isCapabilityType(merged.providerType) ? merged.providerType : '',
     city,
     subject,
     grade,
@@ -121,6 +149,9 @@ export function normalizeFilter(filter: Partial<ProviderFilter> = {}): ProviderF
 export function toSearchQuery(filter: ProviderFilter): Record<string, string | number | boolean> {
   const query: Record<string, string | number | boolean> = { domain: filter.domain };
 
+  if (filter.providerType.length > 0) {
+    query.providerType = filter.providerType;
+  }
   if (filter.city.length > 0) {
     query.city = filter.city;
   }
@@ -162,6 +193,11 @@ export function isDefaultFilter(filter: ProviderFilter): boolean {
   return JSON.stringify(normalizeFilter(filter)) === JSON.stringify(DEFAULT_FILTER);
 }
 
+/** Whether two filter objects mean the same query after normalisation. */
+export function sameFilter(left: ProviderFilter, right: ProviderFilter): boolean {
+  return JSON.stringify(normalizeFilter(left)) === JSON.stringify(normalizeFilter(right));
+}
+
 /** How many filters are in play: the badge on the filter button. */
 export function activeFilterCount(filter: ProviderFilter): number {
   return Object.keys(toSearchQuery(filter)).filter((key) => key !== 'domain' && key !== 'sort')
@@ -171,6 +207,10 @@ export function activeFilterCount(filter: ProviderFilter): number {
 /** Human-readable chips, so a user can see what narrowed the list. */
 export function filterSummary(filter: ProviderFilter): string[] {
   const chips: string[] = [];
+  const providerType = filter.providerType;
+  if (providerType !== '') {
+    chips.push(`导师类型 ${CAPABILITY_LABELS[providerType]}`);
+  }
   if (filter.city.length > 0) {
     chips.push(`城市 ${cityName(filter.city)}`);
   }

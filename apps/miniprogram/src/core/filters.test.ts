@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 // The Node test can read the real contract; the app itself must not require it.
 import {
+  CAPABILITY_TYPES as CONTRACT_CAPABILITY_TYPES,
   DELIVERY_MODES as CONTRACT_DELIVERY_MODES,
   PROVIDER_SORTS as CONTRACT_PROVIDER_SORTS,
 } from '@mentor/api-contracts';
 
 import {
+  CAPABILITY_TYPES,
   DEFAULT_FILTER,
   DELIVERY_MODES,
   PROVIDER_SORTS,
@@ -14,6 +16,7 @@ import {
   filterSummary,
   isDefaultFilter,
   normalizeFilter,
+  sameFilter,
   toSearchQuery,
 } from './filters';
 
@@ -21,6 +24,7 @@ describe('contract drift', () => {
   it('the locally mirrored values stay identical to the contract', () => {
     // The app ships literals because devtools cannot resolve the workspace
     // package; this test is the thing that keeps the copy honest.
+    expect([...CAPABILITY_TYPES]).toEqual([...CONTRACT_CAPABILITY_TYPES]);
     expect([...DELIVERY_MODES]).toEqual([...CONTRACT_DELIVERY_MODES]);
     expect([...PROVIDER_SORTS]).toEqual([...CONTRACT_PROVIDER_SORTS]);
   });
@@ -102,6 +106,15 @@ describe('toSearchQuery', () => {
     });
   });
 
+  it('sends a known capability as providerType and drops an unknown one', () => {
+    expect(toSearchQuery(normalizeFilter({ providerType: 'STUDENT_TUTOR' }))).toMatchObject({
+      providerType: 'STUDENT_TUTOR',
+    });
+    expect(
+      toSearchQuery(normalizeFilter({ providerType: 'UNKNOWN' as never })).providerType,
+    ).toBeUndefined();
+  });
+
   it('omits the default sort rather than spelling it out', () => {
     expect(toSearchQuery(normalizeFilter({ sort: 'rating' })).sort).toBe('rating');
     expect(toSearchQuery(DEFAULT_FILTER).sort).toBeUndefined();
@@ -112,6 +125,18 @@ describe('activeFilterCount', () => {
   it('counts what narrowed the list, ignoring domain and sort', () => {
     expect(activeFilterCount(DEFAULT_FILTER)).toBe(0);
     expect(activeFilterCount(normalizeFilter({ city: 'BEIJING', verifiedOnly: true }))).toBe(2);
+  });
+});
+
+describe('sameFilter', () => {
+  it('recognises the same query after normalisation', () => {
+    expect(
+      sameFilter(normalizeFilter({ keyword: ' 数学 ' }), normalizeFilter({ keyword: '数学' })),
+    ).toBe(true);
+  });
+
+  it('detects a new keyword so discovery knows to reload', () => {
+    expect(sameFilter(DEFAULT_FILTER, normalizeFilter({ keyword: '北京' }))).toBe(false);
   });
 });
 

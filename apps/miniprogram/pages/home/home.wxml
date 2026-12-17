@@ -1,8 +1,10 @@
 <view class="page">
   <view class="topbar">
-    <view class="location" bindtap="onOpenCity">
-      <text class="pin">⌖</text>{{cityText}}<text class="caret">⌄</text>
-    </view>
+    <picker class="city-picker" mode="selector" range="{{cityPickerLabels}}" value="{{cityPickerIndex}}" bindchange="onCityChange">
+      <view class="location">
+        <text class="pin">⌖</text>{{cityText}}<text class="caret">⌄</text>
+      </view>
+    </picker>
     <view class="brand">大学生优质家教平台</view>
     <view class="bell" bindtap="onOpenMessages">
       <text>🔔</text>
@@ -99,15 +101,24 @@
 
     <view class="section">
       <view class="section-head">
-        <text class="section-title strong">热门家教需求</text>
-        <text class="more" bindtap="onPublishDemand">发布需求 ›</text>
+        <text class="section-title strong">大学生发布的可提供家教服务</text>
+        <text class="more" bindtap="onOpenDiscover">查看更多 ›</text>
       </view>
-      <view class="demand-card" wx:for="{{demandExamples}}" wx:key="title">
-        <view class="demand-title">{{item.title}}</view>
-        <view class="demand-desc">{{item.detail}}</view>
-        <view class="demand-status">{{item.suggestion}}</view>
+      <view wx:if="{{featuredServices.length === 0}}" class="card empty">暂无已发布服务，稍后再来看看。</view>
+      <view
+        class="service-card"
+        wx:for="{{featuredServices}}"
+        wx:key="id"
+        data-id="{{item.providerId}}"
+        bindtap="onOpenProvider"
+      >
+        <view class="service-head">
+          <text class="service-title">{{item.title}}</text>
+          <text class="service-price">{{item.priceText}}</text>
+        </view>
+        <view wx:if="{{item.description}}" class="service-desc">{{item.description}}</view>
+        <view class="service-meta">{{item.providerName}} · {{item.deliveryText}} · {{item.durationText}}</view>
       </view>
-      <view class="field-note">以上是供需匹配示例，不是真实订单；V1 暂未开放需求发布与需求广场。</view>
     </view>
 
     <view class="section">

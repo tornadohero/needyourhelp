@@ -1,7 +1,6 @@
 import type { MentorContext } from '../app-context';
 import { currentUser } from './auth';
-import { readiness } from './discovery';
-import { providerReviews, searchProviders } from './discovery';
+import { providerDetail, providerReviews, readiness, searchProviders } from './discovery';
 import { cityName } from '../core/cities';
 import { describeOrder } from '../core/order-view';
 import { buildToDo, buildToday, whenText } from '../core/home';
@@ -24,7 +23,7 @@ import type {
   ReputationView,
   WeeklyView,
 } from '../core/insights';
-import { filterSummary, normalizeFilter } from '../core/filters';
+import { DEFAULT_FILTER, filterSummary, normalizeFilter } from '../core/filters';
 import type { ProviderFilter } from '../core/filters';
 import { describeSearchItem } from '../core/provider-view';
 import type { ProviderRowView } from '../core/provider-view';
@@ -56,8 +55,21 @@ import type {
  * an empty result rather than failing the page, because a home that shows the
  * to-do list is still useful when the reputation call is down.
  */
+export interface HomeServiceView {
+  id: string;
+  providerId: string;
+  providerName: string;
+  title: string;
+  description: string;
+  durationText: string;
+  priceText: string;
+  deliveryText: string;
+}
+
 export interface HomeView {
   displayName: string;
+  /** Stable city code behind the Chinese label; null when none is saved. */
+  cityCode: string | null;
   /** Guardian city in Chinese; `选择城市` when none is saved. */
   cityText: string;
   role: HomeRole;
@@ -76,6 +88,8 @@ export interface HomeView {
 
   // P1
   continueSearch: (ContinueSearchView & { providers: ProviderRowView[] }) | null;
+  /** Published services offered by student tutors, from public DTOs only. */
+  featuredServices: HomeServiceView[];
   pendingReviews: PendingReviewView[];
   reputation: ReputationView | null;
   deskHealth: DeskHealthView | null;
@@ -85,6 +99,12 @@ export interface HomeView {
   weekly: WeeklyView;
   compliance: ComplianceView | null;
 }
+
+const DELIVERY_LABELS: Record<string, string> = {
+  ONLINE: '线上授课',
+  OFFLINE: '线下授课',
+  HYBRID: '线上+线下',
+};
 
 /** The approval label the health card shows; the desk view already has it. */
 function profileApprovalText(desk: { approved: boolean }): string {
@@ -136,17 +156,25 @@ export async function loadHome(context: MentorContext): Promise<HomeView> {
   const mine = desk === null ? home : home.filter((order) => order.providerId !== desk.id);
   const toDeliver = desk === null ? [] : home.filter((order) => order.providerId === desk.id);
 
-  const [continueSearch, pendingReviews, children, deskHealth, reputation, compliance] =
-    await Promise.all([
-      loadContinueSearch(context),
-      loadPendingReviews(context, orders.items),
-      loadChildren(context, orders.items),
-      desk === null
-        ? Promise.resolve(null)
-        : loadDeskHealth(context, { ...desk, approvalText: profileApprovalText(desk) }),
-      desk === null ? Promise.resolve(null) : loadReputation(context, desk.id, desk.ratingText),
-      desk === null ? Promise.resolve(null) : loadCompliance(context),
-    ]);
+  const [
+    continueSearch,
+    featuredServices,
+    pendingReviews,
+    children,
+    deskHealth,
+    reputation,
+    compliance,
+  ] = await Promise.all([
+    loadContinueSearch(context),
+    loadFeaturedServices(context),
+    loadPendingReviews(context, orders.items),
+    loadChildren(context, orders.items),
+    desk === null
+      ? Promise.resolve(null)
+      : loadDeskHealth(context, { ...desk, approvalText: profileApprovalText(desk) }),
+    desk === null ? Promise.resolve(null) : loadReputation(context, desk.id, desk.ratingText),
+    desk === null ? Promise.resolve(null) : loadCompliance(context),
+  ]);
 
   const completedThisWeek = orders.items
     .filter(
@@ -159,6 +187,7 @@ export async function loadHome(context: MentorContext): Promise<HomeView> {
 
   return {
     displayName: me.displayName,
+    cityCode: profile?.cityCode ?? null,
     cityText: profile?.cityCode ? cityName(profile.cityCode) : '选择城市',
     // A mentor who also books lessons still lands on the parent view: buying is
     // the common case, and the switch is one tap away.
@@ -170,6 +199,7 @@ export async function loadHome(context: MentorContext): Promise<HomeView> {
     conversations,
     database: ready.database,
     continueSearch,
+    featuredServices,
     pendingReviews,
     reputation,
     deskHealth,
@@ -212,6 +242,47 @@ async function loadContinueSearch(context: MentorContext): Promise<HomeView['con
   }
 
   return { summary, filter, providers: page.items.map(describeSearchItem) };
+}
+
+/**
+ * Published services offered by student tutors.
+ *
+ * The listing is bounded to three approved, discoverable student tutors; the
+ * detail call exposes only published services. A provider with none published
+ * simply contributes no card — the client never invents a service.
+ */
+export async function loadFeaturedServices(context: MentorContext): Promise<HomeServiceView[]> {
+  const page = await searchProviders(context, {
+    filter: { ...DEFAULT_FILTER, providerType: 'STUDENT_TUTOR' },
+    page: 1,
+    pageSize: 3,
+  }).catch(() => null);
+
+  if (page === null) {
+    return [];
+  }
+
+  const rows = await Promise.all(
+    page.items.map(async (provider) => {
+      const detail = await providerDetail(context, provider.id).catch(() => null);
+      const service = detail?.services[0];
+      if (service === undefined) {
+        return null;
+      }
+      return {
+        id: service.id,
+        providerId: provider.id,
+        providerName: provider.publicName,
+        title: service.title,
+        description: service.description,
+        durationText: service.durationText,
+        priceText: service.priceText,
+        deliveryText: DELIVERY_LABELS[service.deliveryText] ?? service.deliveryText,
+      };
+    }),
+  );
+
+  return rows.filter((row): row is HomeServiceView => row !== null);
 }
 
 /** Completed lessons the parent has not rated yet. */

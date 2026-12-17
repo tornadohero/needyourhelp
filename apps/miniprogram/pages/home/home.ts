@@ -1,14 +1,29 @@
 import { ensureContext } from '../../src/app-context';
 import type { MentorContext } from '../../src/app-context';
+import {
+  cityName,
+  cityPickerCodeAt,
+  cityPickerIndexForCode,
+  cityPickerLabels,
+} from '../../src/core/cities';
 import { errorMessageOf } from '../../src/core/errors';
 import { DEFAULT_FILTER, normalizeFilter } from '../../src/core/filters';
 import type { HomeRole, NextActionView } from '../../src/core/home';
 import { QUICK_CATEGORIES } from '../../src/core/quick-categories';
 import { LAST_FILTER_KEY } from '../../src/core/insights';
-import { confirm, navigateTo, showToast, writeStored } from '../../src/platform/wechat';
+import {
+  confirm,
+  hideLoading,
+  navigateTo,
+  showLoading,
+  showToast,
+  writeStored,
+} from '../../src/platform/wechat';
 import { ensureSession } from '../../src/services/auth';
 import type { SessionState } from '../../src/services/auth';
+import { updateProfile } from '../../src/services/profile';
 import { loadHome, submitReview } from '../../src/services/home';
+import type { HomeServiceView } from '../../src/services/home';
 import type {
   ChildProgressView,
   ComplianceView,
@@ -36,6 +51,10 @@ interface HomeData {
   displayName: string;
   /** Guardian city shown in the header, in Chinese. */
   cityText: string;
+  /** Stable code behind the header picker; empty means 不填写. */
+  cityCode: string;
+  cityPickerLabels: string[];
+  cityPickerIndex: number;
   role: HomeRole;
   items: NextActionView[];
   today: NextActionView[];
@@ -47,8 +66,8 @@ interface HomeData {
   searchKeyword: string;
   quickCategories: typeof QUICK_CATEGORIES;
   featuredProviders: ProviderRowView[];
-  /** Illustrative demand examples; V1 has no demand-posting API. */
-  demandExamples: { title: string; detail: string; suggestion: string }[];
+  /** Published services from student tutors, read from public DTOs. */
+  featuredServices: HomeServiceView[];
   /** Public guarantees, each tied to implemented platform behaviour. */
   assurances: { title: string; detail: string }[];
 
@@ -83,6 +102,9 @@ const pageOptions = {
     error: '',
     displayName: '',
     cityText: '选择城市',
+    cityCode: '',
+    cityPickerLabels: cityPickerLabels(),
+    cityPickerIndex: 0,
     role: 'parent',
     items: [] as NextActionView[],
     today: [] as NextActionView[],
@@ -92,18 +114,7 @@ const pageOptions = {
     searchKeyword: '',
     quickCategories: QUICK_CATEGORIES,
     featuredProviders: [] as ProviderRowView[],
-    demandExamples: [
-      {
-        title: '北京 · 海淀 · 初二数学',
-        detail: '希望找数学专业大学生，周末线下辅导。',
-        suggestion: '可在搜索框输入“数学”，或按年级筛选后联系老师。',
-      },
-      {
-        title: '上海 · 徐汇 · 高一英语',
-        detail: '希望找英语专业大学生，线上辅导。',
-        suggestion: '可在发现页选择线上授课并搜索“英语”。',
-      },
-    ],
+    featuredServices: [] as HomeServiceView[],
     assurances: [
       { title: '学历认证', detail: '导师可提交学历材料并进入审核流程。' },
       { title: '身份审核', detail: '导师身份需通过平台审核后才可展示服务。' },
@@ -149,6 +160,8 @@ const pageOptions = {
         loading: false,
         displayName: home.displayName,
         cityText: home.cityText,
+        cityCode: home.cityCode ?? '',
+        cityPickerIndex: cityPickerIndexForCode(home.cityCode ?? ''),
         role: home.role,
         items: home.role === 'parent' ? home.parentToDo : home.providerToDo,
         today: home.today,
@@ -157,6 +170,7 @@ const pageOptions = {
         // `loadHome` already fetched the first discovery page for "继续找老师";
         // the marketplace header reuses the same three real providers.
         featuredProviders: home.continueSearch?.providers ?? [],
+        featuredServices: home.featuredServices,
         continueSearch:
           home.continueSearch === null
             ? null
@@ -201,9 +215,36 @@ const pageOptions = {
     wx.switchTab({ url: '/pages/discover/discover' });
   },
 
-  /** The header city opens the profile, where the guardian city is editable. */
-  onOpenCity(): void {
-    navigateTo('/pages/me/me');
+  /** Change the guardian city in place; the profile page stores the same field. */
+  async onCityChange(this: PageInstance, event: WechatMiniprogram.PickerChange): Promise<void> {
+    const index = Number(event.detail.value ?? 0);
+    const code = cityPickerCodeAt(index);
+    const previousCode = this.data.cityCode;
+    const previousIndex = this.data.cityPickerIndex;
+    if (code === previousCode) {
+      return;
+    }
+
+    this.setData({ busy: true });
+    showLoading('正在更新城市');
+    try {
+      const profile = await updateProfile(ensureContext(), {
+        cityCode: code === '' ? null : code,
+      });
+      const nextCode = profile.cityCode ?? '';
+      this.setData({
+        cityCode: nextCode,
+        cityText: nextCode.length > 0 ? cityName(nextCode) : '选择城市',
+        cityPickerIndex: cityPickerIndexForCode(nextCode),
+        busy: false,
+      });
+      hideLoading();
+      showToast('城市已更新');
+    } catch (error) {
+      this.setData({ cityCode: previousCode, cityPickerIndex: previousIndex, busy: false });
+      hideLoading();
+      showToast(errorMessageOf(error));
+    }
   },
 
   onOpenMessages(): void {

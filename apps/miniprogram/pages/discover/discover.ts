@@ -6,6 +6,7 @@ import {
   activeFilterCount,
   filterSummary,
   normalizeFilter,
+  sameFilter,
 } from '../../src/core/filters';
 import type { ProviderFilter } from '../../src/core/filters';
 import { CITY_OPTIONS, cityCodeAt, cityIndexOf, cityLabels } from '../../src/core/cities';
@@ -139,24 +140,28 @@ const pageOptions = {
   state: { items: [], total: 0, page: 0, pageSize: 20 } as ListState<ProviderRowView>,
 
   async onShow(this: PageInstance): Promise<void> {
-    if (this.state.page === 0) {
-      // A home shortcut writes the chosen filter before switching tabs. Pick it
-      // up on the first load so the tile the user tapped is the list they see.
-      const stored = readStored<Partial<ProviderFilter>>(LAST_FILTER_KEY);
-      if (stored !== null) {
-        const filter = normalizeFilter(stored);
-        this.setData({
-          filter,
-          draft: filter,
-          activeCount: activeFilterCount(filter),
-          summary: filterSummary(filter),
-          cityIndex: cityIndexOf(filter.city),
-          distanceIndex: distanceIndex(filter),
-          ratingIndex: ratingIndex(filter),
-          lessonsIndex: lessonsIndex(filter),
-          ...labelTexts(filter),
-        });
-      }
+    // A home search or shortcut writes a filter before switching tabs. Read it
+    // on every show: this tab stays alive, so a search after an earlier visit
+    // would otherwise leave the old list on screen.
+    const stored = readStored<Partial<ProviderFilter>>(LAST_FILTER_KEY);
+    const incoming = stored === null ? null : normalizeFilter(stored);
+    const changed = incoming !== null && !sameFilter(incoming, this.data.filter);
+
+    if (changed && incoming !== null) {
+      this.setData({
+        filter: incoming,
+        draft: incoming,
+        activeCount: activeFilterCount(incoming),
+        summary: filterSummary(incoming),
+        cityIndex: cityIndexOf(incoming.city),
+        distanceIndex: distanceIndex(incoming),
+        ratingIndex: ratingIndex(incoming),
+        lessonsIndex: lessonsIndex(incoming),
+        ...labelTexts(incoming),
+      });
+    }
+
+    if (this.state.page === 0 || changed) {
       await this.load();
     }
   },
