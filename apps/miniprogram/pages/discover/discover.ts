@@ -13,6 +13,7 @@ import { LAST_FILTER_KEY } from '../../src/core/insights';
 import {
   hideLoading,
   navigateTo,
+  readStored,
   showLoading,
   showToast,
   writeStored,
@@ -139,6 +140,23 @@ const pageOptions = {
 
   async onShow(this: PageInstance): Promise<void> {
     if (this.state.page === 0) {
+      // A home shortcut writes the chosen filter before switching tabs. Pick it
+      // up on the first load so the tile the user tapped is the list they see.
+      const stored = readStored<Partial<ProviderFilter>>(LAST_FILTER_KEY);
+      if (stored !== null) {
+        const filter = normalizeFilter(stored);
+        this.setData({
+          filter,
+          draft: filter,
+          activeCount: activeFilterCount(filter),
+          summary: filterSummary(filter),
+          cityIndex: cityIndexOf(filter.city),
+          distanceIndex: distanceIndex(filter),
+          ratingIndex: ratingIndex(filter),
+          lessonsIndex: lessonsIndex(filter),
+          ...labelTexts(filter),
+        });
+      }
       await this.load();
     }
   },
@@ -310,6 +328,7 @@ const pageOptions = {
   },
 
   async onResetFilter(this: PageInstance): Promise<void> {
+    writeStored(LAST_FILTER_KEY, DEFAULT_FILTER);
     this.setData({
       filter: DEFAULT_FILTER,
       draft: DEFAULT_FILTER,

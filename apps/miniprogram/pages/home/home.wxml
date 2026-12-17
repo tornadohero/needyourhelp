@@ -1,20 +1,16 @@
 <view class="page">
-  <!-- Identity: one account can be both a parent and a mentor. -->
-  <view class="head">
-    <view class="greeting">
-      <view class="title">{{displayName || '你好'}}</view>
-      <view class="sub">{{role === 'parent' ? '家长' : deskName || '导师'}}</view>
+  <view class="topbar">
+    <view class="location" bindtap="onOpenCity">
+      <text class="pin">⌖</text>{{cityText}}<text class="caret">⌄</text>
     </view>
-    <view class="roles">
-      <text class="chip {{role === 'parent' ? 'chip-on' : ''}}" data-role="parent" bindtap="onSwitchRole">家长</text>
-      <text
-        wx:if="{{showProviderSwitch}}"
-        class="chip {{role === 'provider' ? 'chip-on' : ''}}"
-        data-role="provider"
-        bindtap="onSwitchRole"
-      >导师</text>
+    <view class="brand">大学生优质家教平台</view>
+    <view class="bell" bindtap="onOpenMessages">
+      <text>🔔</text>
+      <text wx:if="{{conversations > 0}}" class="badge">{{conversations}}</text>
     </view>
   </view>
+
+  <view class="search" bindtap="onOpenDiscover">🔍 搜索老师、学校、科目</view>
 
   <view wx:if="{{loading}}" class="state">正在加载…</view>
 
@@ -29,30 +25,86 @@
   </view>
 
   <block wx:else>
-    <!-- P0: the mentor's own question first — what do I teach today. -->
-    <view wx:if="{{role === 'provider' && today.length > 0}}" class="section">
-      <view class="section-title">今天要上的课</view>
-      <view class="card" wx:for="{{today}}" wx:key="orderId">
-        <view class="row">
-          <text class="name">{{item.title}}</text>
-          <text class="when">{{item.whenText}}</text>
-        </view>
-        <view class="row">
-          <text class="status">{{item.statusText}}</text>
-          <text wx:if="{{item.action !== 'view'}}" class="todo">{{item.actionText}}</text>
+    <view class="banner">
+      <view class="banner-title">为孩子找到优秀的大学生导师</view>
+      <view class="banner-sub">名校大学生 · 研究生 · 海外留学生</view>
+      <view class="banner-actions">
+        <view class="banner-btn" bindtap="onOpenDiscover">立即找老师 →</view>
+        <view class="banner-note">也可以发布需求，让老师主动联系</view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title strong">快速找家教</view>
+      <view class="quick-grid">
+        <view
+          class="quick"
+          wx:for="{{quickCategories}}"
+          wx:key="label"
+          data-index="{{index}}"
+          bindtap="onQuickCategory"
+        >
+          <view class="quick-icon">{{item.icon}}</view>
+          <view class="quick-label">{{item.label}}</view>
         </view>
       </view>
     </view>
 
-    <!-- P0: the to-do list. -->
     <view class="section">
-      <view class="section-title">{{role === 'parent' ? '接下来' : '待处理'}}</view>
-
-      <view wx:if="{{items.length === 0}}" class="card empty">
-        <view wx:if="{{role === 'parent'}}">暂无待办。去「发现」挑一位老师吧。</view>
-        <view wx:else>没有待接单的课程。可以先补充可预约时段。</view>
+      <view class="section-head">
+        <text class="section-title strong">精选大学生导师</text>
+        <text class="more" bindtap="onOpenDiscover">查看更多 ›</text>
       </view>
+      <view wx:if="{{featuredProviders.length === 0}}" class="card empty">暂无可展示的导师，稍后再来看看。</view>
+      <view
+        class="tutor-card"
+        wx:for="{{featuredProviders}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onOpenProvider"
+      >
+        <view class="tutor-row">
+          <view class="avatar">🎓</view>
+          <view class="tutor-main">
+            <view class="tutor-name">{{item.name}}</view>
+            <view class="tutor-meta">{{item.headline}}</view>
+            <view class="tutor-desc">{{item.cityText}} · {{item.completedText}}</view>
+          </view>
+          <view class="verified">已认证</view>
+        </view>
+        <view class="tutor-foot">
+          <text>{{item.ratingText}} · {{item.fromPriceText}}</text>
+          <text class="detail">查看详情 ›</text>
+        </view>
+      </view>
+    </view>
 
+    <view class="section">
+      <view class="section-head">
+        <text class="section-title strong">热门家教需求</text>
+        <text class="more" bindtap="onOpenDiscover">更多 ›</text>
+      </view>
+      <view class="demand-card">
+        <view class="demand-title">上海 · 徐汇区 · 高二数学</view>
+        <view class="demand-desc">需要数学专业大学生，周末线下辅导</view>
+        <view class="demand-status">示例需求 · 需求广场即将上线</view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title strong">在线家教 / 线下家教</view>
+      <view class="mode-card" bindtap="onOpenDiscover">
+        <view class="mode-title">根据孩子的学习情况，选择适合的授课方式。</view>
+        <view class="mode-tags"><text>在线辅导</text><text>上门家教</text></view>
+      </view>
+    </view>
+
+    <view wx:if="{{role === 'provider' && (today.length > 0 || items.length > 0)}}" class="section">
+      <view class="section-title strong">我的课程</view>
+      <view wx:for="{{today}}" wx:key="orderId" class="card" data-id="{{item.orderId}}" bindtap="onOpenOrder">
+        <view class="row"><text class="name">{{item.title}}</text><text class="when">{{item.whenText}}</text></view>
+        <view class="row"><text class="status">{{item.statusText}}</text><text class="todo">{{item.actionText}}</text></view>
+      </view>
       <view
         wx:for="{{items}}"
         wx:key="orderId"
@@ -60,12 +112,8 @@
         data-id="{{item.orderId}}"
         bindtap="onOpenOrder"
       >
-        <view class="row">
-          <text class="name">{{item.title}}</text>
-          <text class="status">{{item.statusText}}</text>
-        </view>
-        <view wx:if="{{item.whenText}}" class="when">{{item.whenText}}</view>
-        <view wx:if="{{item.hint}}" class="hint">{{item.hint}}</view>
+        <view class="row"><text class="name">{{item.title}}</text><text class="status">{{item.statusText}}</text></view>
+        <view class="hint">{{item.hint}}</view>
         <view class="row actions">
           <text wx:if="{{item.urgent}}" class="tag">临近</text>
           <button
@@ -80,118 +128,13 @@
       </view>
     </view>
 
-    <!-- P1 · 家长：继续上次没挑完的搜索。 -->
-    <view wx:if="{{role === 'parent' && continueSearch}}" class="section">
-      <view class="section-title">继续找老师</view>
-      <view class="card">
-        <view class="row">
-          <text class="hint">
-            {{continueSearch.summary.length > 0 ? continueSearch.summaryText : '按评分推荐'}}
-          </text>
-          <text class="more" bindtap="onOpenDiscover">全部 ›</text>
-        </view>
-        <view
-          class="suggest"
-          wx:for="{{continueSearch.providers}}"
-          wx:key="id"
-          data-id="{{item.id}}"
-          bindtap="onOpenProvider"
-        >
-          <view class="row">
-            <text class="name">{{item.name}}</text>
-            <text class="status">{{item.ratingText}}</text>
-          </view>
-          <view class="hint">{{item.cityText}} · {{item.fromPriceText}}</view>
-        </view>
-      </view>
-    </view>
-
-    <!-- P1 · 家长：上完的课，还没说两句。 -->
-    <view wx:if="{{role === 'parent' && pendingReviews.length > 0}}" class="section">
-      <view class="section-title">待评价</view>
-      <view class="card" wx:for="{{pendingReviews}}" wx:key="orderId">
-        <view class="row">
-          <text class="name">{{item.title}}</text>
-          <text class="when">{{item.whenText}}</text>
-        </view>
-        <view class="row actions">
-          <text class="hint">说两句，帮其他家长做判断。</text>
-          <button
-            class="action"
-            size="mini"
-            data-id="{{item.orderId}}"
-            catchtap="onOpenReview"
-          >去评价</button>
-        </view>
-      </view>
-    </view>
-
-    <!-- P2 · 家长：每个孩子的进度（只有昵称与节数）。 -->
-    <view wx:if="{{role === 'parent' && children.length > 0}}" class="section">
-      <view class="section-title">孩子的学习</view>
-      <view class="card" wx:for="{{children}}" wx:key="id">
-        <view class="row">
-          <text class="name">{{item.name}}</text>
-          <text class="status">已完成 {{item.lessonsDone}} 节</text>
-        </view>
-        <view wx:if="{{item.lastTitle}}" class="hint">最近：{{item.lastTitle}}</view>
-      </view>
-    </view>
-
-    <!-- P1 · 导师：能不能被家长找到、约到。 -->
-    <view wx:if="{{role === 'provider' && deskHealth}}" class="section">
-      <view class="section-title">可被发现</view>
-      <view class="card">
-        <view class="row">
-          <text class="hint">{{deskHealth.approvalText}} · {{deskHealth.searchableText}}</text>
-          <text class="status">已发布 {{deskHealth.publishedServices}} 个服务</text>
-        </view>
-        <view class="hint">未来 7 天可约时段：{{deskHealth.slotsNext7Days}} 个</view>
-        <view wx:for="{{deskHealth.warnings}}" wx:key="*this" class="warn">{{item}}</view>
-        <view class="row actions">
-          <button class="action" size="mini" bindtap="onOpenDesk">去工作台</button>
-        </view>
-      </view>
-    </view>
-
-    <!-- P1 · 导师：口碑。 -->
-    <view wx:if="{{role === 'provider' && reputation}}" class="section">
-      <view class="section-title">口碑</view>
-      <view class="card">
-        <view class="row">
-          <text class="name">{{reputation.ratingText}}</text>
-          <text class="status">{{reputation.reviewCount}} 条评价</text>
-        </view>
-        <view wx:for="{{reputation.latest}}" wx:key="*this" class="hint">“{{item}}”</view>
-      </view>
-    </view>
-
-    <!-- P2 · 导师：本周完成单量（金额等后端收益接口）。 -->
-    <view wx:if="{{role === 'provider'}}" class="section">
-      <view class="section-title">本周</view>
-      <view class="card">
-        <view class="row">
-          <text class="name">已完成 {{weekly.completedThisWeek}} 单</text>
-          <text class="hint">结算金额待收益接口上线</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- P2 · 导师：合规提醒。 -->
-    <view wx:if="{{role === 'provider' && compliance}}" class="section">
-      <view class="section-title">合规</view>
-      <view class="card">
-        <view wx:for="{{compliance.alerts}}" wx:key="*this" class="hint">· {{item}}</view>
-      </view>
-    </view>
-
     <view class="safety">通过平台沟通与支付，权益才有保障。</view>
   </block>
 
   <!-- 评价：星级 + 一句话，写完就提交。 -->
   <view wx:if="{{reviewing}}" class="sheet-mask" bindtap="onCloseReview"></view>
   <view wx:if="{{reviewing}}" class="sheet">
-    <view class="section-title">评价这节课</view>
+    <view class="section-title strong">评价这节课</view>
     <view class="stars">
       <text
         wx:for="{{stars}}"
@@ -210,9 +153,7 @@
     />
     <view class="row actions">
       <button class="action" size="mini" bindtap="onCloseReview">取消</button>
-      <button class="action" size="mini" disabled="{{busy || reviewRating === 0}}" bindtap="onSubmitReview">
-        提交
-      </button>
+      <button class="action" size="mini" disabled="{{busy || reviewRating === 0}}" bindtap="onSubmitReview">提交</button>
     </view>
   </view>
 </view>

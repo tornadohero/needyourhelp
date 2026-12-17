@@ -2,6 +2,7 @@ import type { MentorContext } from '../app-context';
 import { currentUser } from './auth';
 import { readiness } from './discovery';
 import { providerReviews, searchProviders } from './discovery';
+import { cityName } from '../core/cities';
 import { describeOrder } from '../core/order-view';
 import { buildToDo, buildToday, whenText } from '../core/home';
 import type { HomeOrderLike, HomeRole, NextActionView } from '../core/home';
@@ -30,7 +31,7 @@ import type { ProviderRowView } from '../core/provider-view';
 import { readStored } from '../platform/wechat';
 import { ROUTES, fillPath } from '../core/routes';
 import { listOrders } from './orders';
-import { listChildren } from './profile';
+import { getProfile, listChildren } from './profile';
 import {
   listMyServices,
   myProviderProfile,
@@ -57,6 +58,8 @@ import type {
  */
 export interface HomeView {
   displayName: string;
+  /** Guardian city in Chinese; `选择城市` when none is saved. */
+  cityText: string;
   role: HomeRole;
   desk: {
     id: string;
@@ -104,10 +107,11 @@ function toHomeOrder(order: OrderResponse): HomeOrderLike {
 export async function loadHome(context: MentorContext): Promise<HomeView> {
   const me = await currentUser(context);
 
-  const [orders, ready, conversations] = await Promise.all([
+  const [orders, ready, conversations, profile] = await Promise.all([
     listOrders(context, { page: 1, pageSize: 20 }),
     readiness(context).catch(() => ({ database: 'unknown' as const })),
     countConversations(context).catch(() => 0),
+    getProfile(context).catch(() => null),
   ]);
 
   let desk: HomeView['desk'] = null;
@@ -155,6 +159,7 @@ export async function loadHome(context: MentorContext): Promise<HomeView> {
 
   return {
     displayName: me.displayName,
+    cityText: profile?.cityCode ? cityName(profile.cityCode) : '选择城市',
     // A mentor who also books lessons still lands on the parent view: buying is
     // the common case, and the switch is one tap away.
     role: 'parent',

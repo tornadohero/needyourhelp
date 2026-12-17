@@ -1,9 +1,11 @@
 import { ensureContext } from '../../src/app-context';
 import type { MentorContext } from '../../src/app-context';
 import { errorMessageOf } from '../../src/core/errors';
-import { canSwitchToProvider } from '../../src/core/home';
+import { DEFAULT_FILTER, normalizeFilter } from '../../src/core/filters';
 import type { HomeRole, NextActionView } from '../../src/core/home';
-import { confirm, navigateTo, showToast } from '../../src/platform/wechat';
+import { QUICK_CATEGORIES } from '../../src/core/quick-categories';
+import { LAST_FILTER_KEY } from '../../src/core/insights';
+import { confirm, navigateTo, showToast, writeStored } from '../../src/platform/wechat';
 import { ensureSession } from '../../src/services/auth';
 import type { SessionState } from '../../src/services/auth';
 import { loadHome, submitReview } from '../../src/services/home';
@@ -32,16 +34,18 @@ interface HomeData {
   sessionState: SessionState;
   error: string;
   displayName: string;
+  /** Guardian city shown in the header, in Chinese. */
+  cityText: string;
   role: HomeRole;
-  hasDesk: boolean;
-  /** A plain parent has no reason to see a "导师" switch that only toasts. */
-  showProviderSwitch: boolean;
-  deskName: string;
   items: NextActionView[];
   today: NextActionView[];
   conversations: number;
   database: 'up' | 'down' | 'unknown';
   busy: boolean;
+
+  // Marketplace landing sections.
+  quickCategories: typeof QUICK_CATEGORIES;
+  featuredProviders: ProviderRowView[];
 
   // P1
   continueSearch:
@@ -73,15 +77,15 @@ const pageOptions = {
     sessionState: 'unknown',
     error: '',
     displayName: '',
+    cityText: '选择城市',
     role: 'parent',
-    hasDesk: false,
-    showProviderSwitch: false,
-    deskName: '',
     items: [] as NextActionView[],
     today: [] as NextActionView[],
     conversations: 0,
     database: 'unknown',
     busy: false,
+    quickCategories: QUICK_CATEGORIES,
+    featuredProviders: [] as ProviderRowView[],
     continueSearch: null,
     pendingReviews: [] as PendingReviewView[],
     reputation: null,
@@ -120,14 +124,15 @@ const pageOptions = {
       this.setData({
         loading: false,
         displayName: home.displayName,
+        cityText: home.cityText,
         role: home.role,
-        hasDesk: home.desk !== null,
-        showProviderSwitch: canSwitchToProvider(home.desk !== null),
-        deskName: home.desk?.publicName ?? '',
         items: home.role === 'parent' ? home.parentToDo : home.providerToDo,
         today: home.today,
         conversations: home.conversations,
         database: home.database,
+        // `loadHome` already fetched the first discovery page for "继续找老师";
+        // the marketplace header reuses the same three real providers.
+        featuredProviders: home.continueSearch?.providers ?? [],
         continueSearch:
           home.continueSearch === null
             ? null
@@ -152,21 +157,27 @@ const pageOptions = {
     await this.load();
   },
 
-  /** Parent ⇄ mentor. The same account can be both; the switch is a tap. */
-  onSwitchRole(this: PageInstance, event: WechatMiniprogram.TouchEvent): void {
-    const role = String(event.currentTarget.dataset.role ?? 'parent') as HomeRole;
-    if (role === 'provider' && !this.data.hasDesk) {
-      showToast('还不是导师，可先在「导师工作台」申请入驻。');
-      return;
-    }
-    if (role === this.data.role) {
-      return;
-    }
-    this.setData({ role });
-    void this.load();
+  onOpenDiscover(): void {
+    wx.switchTab({ url: '/pages/discover/discover' });
   },
 
-  onOpenDiscover(): void {
+  /** The header city opens the profile, where the guardian city is editable. */
+  onOpenCity(): void {
+    navigateTo('/pages/me/me');
+  },
+
+  onOpenMessages(): void {
+    wx.switchTab({ url: '/pages/messages/messages' });
+  },
+
+  /** A tile is a shortcut into a real discovery filter, not a decorative icon. */
+  onQuickCategory(this: PageInstance, event: WechatMiniprogram.TouchEvent): void {
+    const index = Number(event.currentTarget.dataset.index ?? -1);
+    const category = this.data.quickCategories[index];
+    if (category === undefined) {
+      return;
+    }
+    writeStored(LAST_FILTER_KEY, normalizeFilter({ ...DEFAULT_FILTER, ...category.filter }));
     wx.switchTab({ url: '/pages/discover/discover' });
   },
 
