@@ -46,6 +46,9 @@ export const ROUTES = {
   conversationMessages: '/conversations/:id/messages',
   block: '/users/:id/block',
 
+  demands: '/demands',
+  demandMine: '/demands/mine',
+
   orders: '/orders',
   orderDetail: '/orders/:id',
   orderCancel: '/orders/:id/cancel',

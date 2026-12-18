@@ -15,6 +15,7 @@ export type { SessionTokens } from './core/session';
 export { ROUTES } from './core/routes';
 
 export { newBookingDraft, withNote, withService } from './core/booking';
+export { newDemandDraft, demandRequest, withDescription } from './core/demand-form';
 export { describeChild } from './core/children';
 export { describeOrder, describeOrderDetail } from './core/order-view';
 export { describePaymentSession, describePaymentStatus, wechatPaymentParams } from './core/payment';
@@ -32,6 +33,7 @@ export { createMentorContext, ensureContext } from './app-context';
 export type { MentorContext } from './app-context';
 
 export * as authService from './services/auth';
+export * as demandService from './services/demand';
 export * as discoveryService from './services/discovery';
 export * as ordersService from './services/orders';
 export * as paymentsService from './services/payments';

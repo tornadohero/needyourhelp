@@ -7,6 +7,7 @@ import {
   INTERNAL_ERROR_CODE,
   type ErrorCode,
 } from './error-codes';
+import { DEMAND_GRADE_CODES, gradeBandOf } from './demand';
 import { errorEnvelope, successEnvelope } from './envelope';
 
 describe('api contracts', () => {
@@ -35,6 +36,12 @@ describe('api contracts', () => {
     }
     expect(HTTP_STATUS_BY_ERROR_CODE.AUTH_REQUIRED).toBe(401);
     expect(HTTP_STATUS_BY_ERROR_CODE.RATE_LIMITED).toBe(429);
+  });
+
+  it('derives a demand grade band from the exact school year', () => {
+    expect(DEMAND_GRADE_CODES).toHaveLength(16);
+    expect(gradeBandOf('JUNIOR_2')).toBe('JUNIOR');
+    expect(gradeBandOf('UNIVERSITY_4')).toBe('UNIVERSITY');
   });
 
   it('builds the success and error envelopes from tests/api-contract-examples.md', () => {

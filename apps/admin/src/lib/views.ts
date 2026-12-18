@@ -1,6 +1,8 @@
 import type {
   AdminAuditLogResponse,
+  AdminComplianceItemResponse,
   AdminDashboardCounts,
+  AdminDemandResponse,
   AdminOrderListItemResponse,
   AdminProviderListItemResponse,
   AdminUserResponse,
@@ -177,6 +179,115 @@ export function verificationRow(item: AdminVerificationCaseResponse): Verificati
     submittedText: item.submittedAt ? formatDateTime(item.submittedAt) : '未提交',
     documentText: `${item.documentCount} 份材料`,
     decidable: status === 'SUBMITTED' || status === 'UNDER_REVIEW' || status === 'RESUBMITTED',
+  };
+}
+
+const COMPLIANCE_STATUS_TEXTS: Record<string, string> = {
+  NOT_REQUIRED: '无需审核',
+  PENDING: '待审核',
+  UNDER_REVIEW: '审核中',
+  APPROVED: '已通过',
+  RESTRICTED: '受限',
+  REJECTED: '已驳回',
+  SUSPENDED: '已暂停',
+};
+
+export interface ComplianceRow {
+  id: string;
+  providerName: string;
+  capabilityText: string;
+  statusText: string;
+  status: string;
+  restrictionText: string;
+  canStartReview: boolean;
+  canApprove: boolean;
+  canReject: boolean;
+  canSuspend: boolean;
+}
+
+export function complianceRow(item: AdminComplianceItemResponse): ComplianceRow {
+  const restriction = item.restriction;
+  return {
+    id: item.capabilityId,
+    providerName: item.providerName,
+    capabilityText: item.capabilityType,
+    statusText: COMPLIANCE_STATUS_TEXTS[item.complianceStatus] ?? item.complianceStatus,
+    status: item.complianceStatus,
+    restrictionText: restriction
+      ? [
+          ...(restriction.allowedSubjectCodes ?? []),
+          ...(restriction.allowedCityCodes ?? []),
+          ...(restriction.allowedUntil ? [restriction.allowedUntil] : []),
+        ].join(' / ') || '受限范围未标注'
+      : '无',
+    // The server still refuses an illegal transition; these only hide buttons.
+    canStartReview: item.complianceStatus === 'PENDING',
+    canApprove: ['PENDING', 'UNDER_REVIEW', 'RESTRICTED', 'SUSPENDED'].includes(
+      item.complianceStatus,
+    ),
+    canReject: ['PENDING', 'UNDER_REVIEW', 'RESTRICTED', 'SUSPENDED'].includes(
+      item.complianceStatus,
+    ),
+    canSuspend: item.complianceStatus === 'APPROVED' || item.complianceStatus === 'RESTRICTED',
+  };
+}
+
+const DEMAND_STATUS_TEXTS: Record<string, string> = {
+  PENDING_REVIEW: '待审核',
+  APPROVED: '已发布',
+  REJECTED: '已驳回',
+};
+
+const GRADE_CODE_TEXTS: Record<string, string> = {
+  PRIMARY_1: '小学一年级',
+  PRIMARY_2: '小学二年级',
+  PRIMARY_3: '小学三年级',
+  PRIMARY_4: '小学四年级',
+  PRIMARY_5: '小学五年级',
+  PRIMARY_6: '小学六年级',
+  JUNIOR_1: '初一',
+  JUNIOR_2: '初二',
+  JUNIOR_3: '初三',
+  SENIOR_1: '高一',
+  SENIOR_2: '高二',
+  SENIOR_3: '高三',
+  UNIVERSITY_1: '大学一年级',
+  UNIVERSITY_2: '大学二年级',
+  UNIVERSITY_3: '大学三年级',
+  UNIVERSITY_4: '大学四年级',
+};
+
+const SUBJECT_TEXTS: Record<string, string> = {
+  CHINESE: '语文',
+  MATH: '数学',
+  ENGLISH: '英语',
+  PHYSICS: '物理',
+  CHEMISTRY: '化学',
+};
+
+export interface DemandRow {
+  id: string;
+  parentName: string;
+  cityText: string;
+  gradeText: string;
+  subjectText: string;
+  description: string;
+  statusText: string;
+  status: string;
+  dueText: string;
+}
+
+export function demandRow(item: AdminDemandResponse): DemandRow {
+  return {
+    id: item.id,
+    parentName: item.parentDisplayName,
+    cityText: `${item.cityCode} · ${item.district}`,
+    gradeText: GRADE_CODE_TEXTS[item.gradeCode] ?? item.gradeCode,
+    subjectText: SUBJECT_TEXTS[item.subjectCode] ?? item.subjectCode,
+    description: item.description,
+    statusText: DEMAND_STATUS_TEXTS[item.status] ?? item.status,
+    status: item.status,
+    dueText: formatDateTime(item.reviewDueAt),
   };
 }
 

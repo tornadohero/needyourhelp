@@ -57,6 +57,9 @@ export const AUDIT_ACTIONS = {
   taxonomyCreated: 'TAXONOMY_CREATED',
   taxonomyUpdated: 'TAXONOMY_UPDATED',
   taxonomyArchived: 'TAXONOMY_ARCHIVED',
+  /** Demand publication is a moderation decision on parent-authored content. */
+  demandApproved: 'DEMAND_APPROVED',
+  demandRejected: 'DEMAND_REJECTED',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

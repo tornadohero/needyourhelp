@@ -1,0 +1,66 @@
+<view class="page">
+  <view class="intro">
+    <view class="title">发布家教需求</view>
+    <view class="subtitle">填写孩子当前阶段、科目和核心诉求。平台将在 12 小时内审核并告知结果；审核通过后导师端才可见。</view>
+  </view>
+
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+
+  <view class="card">
+    <picker mode="selector" range="{{cityLabels}}" value="{{cityIndex}}" bindchange="onCityPick">
+      <view class="field">
+        <text class="label">所在城市</text>
+        <view class="picker-value">{{cityLabel}}</view>
+      </view>
+    </picker>
+
+    <view class="field">
+      <text class="label">所在城区</text>
+      <input
+        class="input"
+        value="{{draft.district}}"
+        placeholder="如：海淀区"
+        maxlength="64"
+        bindinput="onDistrictInput"
+      />
+    </view>
+
+    <picker mode="selector" range="{{bandLabels}}" value="{{bandIndex}}" bindchange="onBandPick">
+      <view class="field">
+        <text class="label">年级阶段</text>
+        <view class="picker-value">{{bandLabel}}</view>
+      </view>
+    </picker>
+
+    <picker mode="selector" range="{{gradeLabels}}" value="{{gradeIndex}}" bindchange="onGradePick">
+      <view class="field">
+        <text class="label">具体年级</text>
+        <view class="picker-value">{{gradeLabel}}</view>
+      </view>
+    </picker>
+
+    <picker mode="selector" range="{{subjectLabels}}" value="{{subjectIndex}}" bindchange="onSubjectPick">
+      <view class="field">
+        <text class="label">家教科目</text>
+        <view class="picker-value">{{subjectLabel}}</view>
+      </view>
+    </picker>
+
+    <view class="field column">
+      <text class="label">核心诉求（1000 字以内）</text>
+      <textarea
+        class="textarea"
+        value="{{draft.description}}"
+        placeholder="例如：希望找数学专业大学生，周末线下辅导，重点提升初二函数与几何。"
+        maxlength="1000"
+        bindinput="onDescriptionInput"
+      />
+      <text class="counter">{{draft.description.length}}/1000</text>
+    </view>
+  </view>
+
+  <view class="actions">
+    <view class="primary" bindtap="onSubmit">提交审核</view>
+    <view class="secondary" bindtap="onMyDemands">查看我的需求</view>
+  </view>
+</view>

@@ -1,0 +1,40 @@
+<view class="page">
+  <view class="intro">
+    <view class="title">你如何使用这个平台？</view>
+    <view class="subtitle">选择后我们会带你完成必要的资料或审核步骤。身份选择仅用于引导，实际权限由账号审核结果决定。</view>
+  </view>
+
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+
+  <view class="options">
+    <view
+      class="option"
+      data-identity="parent"
+      bindtap="onChoose"
+    >
+      <view class="option-title">我是家长</view>
+      <view class="option-desc">为孩子寻找家教；首次使用需完善家长资料。</view>
+    </view>
+
+    <view
+      class="option"
+      data-identity="student"
+      bindtap="onChoose"
+    >
+      <view class="option-title">我是大学生</view>
+      <view class="option-desc">申请成为家教；需提交身份与学历材料，审核通过后才能发布服务。</view>
+    </view>
+
+    <view
+      class="option"
+      data-identity="teacher"
+      bindtap="onChoose"
+    >
+      <view class="option-title">我是在校教师</view>
+      <view class="option-desc">申请提供教学服务；除身份与学历外，还需提交教师资质与在职材料，并通过独立合规审核。</view>
+      <view class="notice">合规审核会结合实际任职关系与服务范围判断；未通过前不可接单。</view>
+    </view>
+  </view>
+
+  <view wx:if="{{choosing}}" class="state">正在进入…</view>
+</view>

@@ -15,6 +15,7 @@ import { PlatformModule } from './modules/platform/platform.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { AvailabilityModule } from './modules/availability/availability.module';
 import { ComplianceModule } from './modules/compliance/compliance.module';
+import { DemandsModule } from './modules/demands/demands.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { DiscoveryModule } from './modules/discovery/discovery.module';
 import { IdentityModule } from './modules/identity/identity.module';
@@ -56,6 +57,7 @@ import { VerificationModule } from './modules/verification/verification.module';
     // Moderation before messaging: messaging intakes reports through the
     // moderation port, and `POST /reports` is registered here.
     ModerationModule,
+    DemandsModule,
     OrdersModule,
     PaymentsModule,
     RefundsModule,

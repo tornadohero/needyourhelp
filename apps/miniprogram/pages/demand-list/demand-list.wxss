@@ -1,0 +1,55 @@
+.page {
+  min-height: 100vh;
+  padding: 32rpx;
+}
+
+.state {
+  padding: 80rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--muted);
+}
+
+.card {
+  margin-bottom: 20rpx;
+  padding: 28rpx;
+  border-radius: 20rpx;
+  background: var(--card);
+  border: 1rpx solid var(--border);
+}
+
+.title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.desc {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.status {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: var(--brand-deep);
+}
+
+.note {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--muted);
+}
+
+.publish {
+  height: 88rpx;
+  margin-top: 36rpx;
+  border-radius: 999rpx;
+  background: var(--brand-deep);
+  color: #ffffff;
+  text-align: center;
+  line-height: 88rpx;
+  font-size: 28rpx;
+}

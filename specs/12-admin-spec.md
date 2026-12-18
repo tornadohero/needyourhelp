@@ -32,6 +32,14 @@ Actions:
 - restrict
 - suspend
 
+## Demand review workflow
+
+- Queue shows `PENDING_REVIEW` demands sorted by `reviewDueAt` (target 12h).
+- Approve publishes the demand to eligible providers; reject keeps it private.
+- Approve/reject require a reason code, write an audit entry, and never expose
+  internal notes to the parent or providers.
+- The 12h value is a service target shown to the parent, not an auto-approval.
+
 ## Order operations
 
 Admin can:

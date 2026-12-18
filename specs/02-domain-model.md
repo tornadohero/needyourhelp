@@ -3,6 +3,10 @@
 ## Bounded contexts
 
 ```text
+Demand (V1, reviewed marketplace)
+  TutoringDemand
+  DemandReview
+
 Identity
   User
   Role
@@ -81,6 +85,13 @@ Tracks external payment lifecycle. It never decides business fulfillment alone.
 ### Review aggregate
 References a completed order and reviewer/reviewee.
 
+### TutoringDemand aggregate
+Owns a parent's tutoring request: city, district, exact school year (for example
+`JUNIOR_2`), the derived grade band, a subject allowed for that stage, core need
+(at most 1000 characters), review state and publication state. The parent is the
+owner; the author's identity and child details are never part of the public
+provider view.
+
 ## State invariants
 
 - Provider cannot publish before approval.
@@ -90,6 +101,11 @@ References a completed order and reviewer/reviewee.
 - Settlement cannot exceed captured amount minus refund/fee.
 - Review cannot be created for an ineligible order.
 - Admin state changes require audit.
+- A tutoring demand is private to its author until an admin approves it.
+- A rejected tutoring demand never becomes publicly visible without a new review.
+- Provider visibility of a published demand requires an approved student-tutor
+  capability or an approved teacher capability; identity/education verification
+  alone is insufficient.
 
 ## Domain events
 
@@ -98,6 +114,9 @@ References a completed order and reviewer/reviewee.
 `VerificationSubmitted`
 `ProviderApproved`
 `ProviderRejected`
+`TutoringDemandSubmitted`
+`TutoringDemandApproved`
+`TutoringDemandRejected`
 `ServicePublished`
 `OrderCreated`
 `PaymentSucceeded`

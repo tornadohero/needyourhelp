@@ -171,6 +171,22 @@ enum AvailabilityStatus {
   BLOCKED
 }
 
+/// `tutoring_demands.grade_band` — parent-facing school stage, not a child
+/// profile and never a public child field (`specs/02`, `specs/07`).
+enum DemandGradeBand {
+  PRIMARY
+  JUNIOR
+  SENIOR
+  UNIVERSITY
+}
+
+/// `tutoring_demands.status`. Only APPROVED demands are readable by providers.
+enum DemandStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
 /// `orders.status` — `specs/06-verification-state-machine.md` §Order +
 /// terminal states from `specs/01-business-rules.md` §Orders.
 enum OrderStatus {
@@ -409,6 +425,7 @@ model User {
   assignedModerationCases   ModerationCase[]     @relation("ModerationAssignee")
   appealReviewedCases       ModerationCase[]     @relation("ModerationAppealReviewer")
   consoleCredentials       ConsoleCredential[]
+  tutoringDemands          TutoringDemand[]
 
   @@index([status])
   @@map("users")
@@ -765,6 +782,35 @@ model Order {
   @@index([status, scheduledStart])
   @@index([childId])
   @@map("orders")
+}
+
+/// `tutoring_demands`. Parent-authored tutoring requests. The author and any
+/// child data are never part of the public provider view (`specs/02`, `specs/07`).
+model TutoringDemand {
+  id               String          @id @default(uuid()) @db.Uuid
+  parentUserId     String          @map("parent_user_id") @db.Uuid
+  cityCode         String          @map("city_code")
+  district         String
+  gradeBand        DemandGradeBand @map("grade_band")
+  gradeCode        String          @map("grade_code")
+  subjectCode      String          @map("subject_code")
+  description      String
+  status           DemandStatus    @default(PENDING_REVIEW)
+  reviewDueAt      DateTime        @map("review_due_at")
+  reviewReasonCode String?         @map("review_reason_code")
+  reviewNote       String?         @map("review_note")
+  reviewedAt       DateTime?       @map("reviewed_at")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+  deletedAt        DateTime?       @map("deleted_at")
+
+  parent User @relation(fields: [parentUserId], references: [id], onDelete: Restrict)
+
+  @@index([status, reviewDueAt])
+  @@index([parentUserId, createdAt(sort: Desc)])
+  @@index([cityCode, subjectCode, status, createdAt(sort: Desc)])
+  @@index([gradeCode, subjectCode, status, createdAt(sort: Desc)])
+  @@map("tutoring_demands")
 }
 
 /// `payments`. Nothing here is trusted from the client: the server confirms

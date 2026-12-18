@@ -103,6 +103,10 @@ export const SEED_TAXONOMY: Readonly<Record<TaxonomyType, readonly TaxonomySeedT
     { code: 'SENIOR_1', name: '高中一年级' },
     { code: 'SENIOR_2', name: '高中二年级' },
     { code: 'SENIOR_3', name: '高中三年级' },
+    { code: 'UNIVERSITY_1', name: '大学一年级' },
+    { code: 'UNIVERSITY_2', name: '大学二年级' },
+    { code: 'UNIVERSITY_3', name: '大学三年级' },
+    { code: 'UNIVERSITY_4', name: '大学四年级' },
   ],
   SKILL: [
     { code: 'HOMEWORK_SUPPORT', name: '作业辅导' },

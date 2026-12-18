@@ -50,6 +50,28 @@ Query:
 
 `GET /providers/:id/services`
 
+## Tutoring demands
+
+- `POST /demands` (PARENT, idempotent): creates a demand in `PENDING_REVIEW`.
+  Body: `cityCode`, `district`, `gradeCode` (exact year), `subjectCode`,
+  `description` (1-1000 chars). The server derives `gradeBand` and rejects a
+  subject outside that stage. Response: the author's demand view with
+  `gradeCode`, derived `gradeBand` and `reviewDueAt`.
+- `GET /demands/mine` (PARENT): paginated list of the author's own demands.
+- `GET /demands` (authenticated provider): paginated list of `APPROVED`
+  demands, filterable by `cityCode`, `gradeBand`, `subjectCode`. Access is
+  refused unless the caller has an approved `STUDENT_TUTOR` capability or an
+  approved `TEACHER` capability. Teacher restrictions continue to apply.
+- `GET /admin/demands` (ADMIN/OPS): queue including `PENDING_REVIEW`, sorted by
+  `reviewDueAt`.
+- `POST /admin/demands/:id/approve` (ADMIN/OPS): `APPROVED`, audited.
+- `POST /admin/demands/:id/reject` (ADMIN/OPS): `REJECTED` with reason code,
+  audited.
+
+Public provider views must never include parent identity, child data or internal
+review notes. The 12-hour `reviewDueAt` is a target shown to the parent; there
+is no auto-approval.
+
 ## Verification
 
 `POST /verification/cases`

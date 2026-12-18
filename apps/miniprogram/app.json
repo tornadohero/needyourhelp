@@ -1,6 +1,9 @@
 {
   "pages": [
+    "pages/identity/identity",
     "pages/home/home",
+    "pages/demand/demand",
+    "pages/demand-list/demand-list",
     "pages/discover/discover",
     "pages/messages/messages",
     "pages/chat/chat",
@@ -16,6 +19,7 @@
     "pages/provider-orders/provider-orders",
     "pages/provider-reviews/provider-reviews",
     "pages/provider-verification/provider-verification",
+    "pages/provider-demands/provider-demands",
     "pages/payment/payment"
   ],
   "window": {

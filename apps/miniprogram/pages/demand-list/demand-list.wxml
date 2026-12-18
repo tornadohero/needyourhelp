@@ -1,0 +1,14 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="state">正在加载…</view>
+  <view wx:elif="{{error}}" class="state">{{error}}</view>
+  <view wx:elif="{{items.length === 0}}" class="state">还没有发布过家教需求。</view>
+
+  <view class="card" wx:for="{{items}}" wx:key="id">
+    <view class="title">{{item.title}}</view>
+    <view class="desc">{{item.description}}</view>
+    <view class="status">{{item.statusText}}</view>
+    <view wx:if="{{item.reviewNote}}" class="note">{{item.reviewNote}}</view>
+  </view>
+
+  <view class="publish" bindtap="onPublish">+ 发布新需求</view>
+</view>

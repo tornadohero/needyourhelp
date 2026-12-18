@@ -19,6 +19,12 @@
       <button class="button" loading="{{uploading}}" data-type="EDUCATION" bindtap="onUpload">
         上传学历证明
       </button>
+      <block wx:if="{{isTeacher}}">
+        <button class="button" loading="{{uploading}}" data-type="TEACHER_COMPLIANCE" bindtap="onUpload">
+          上传教师资格证
+        </button>
+        <view class="hint">教师资质需独立合规审核；身份与学历认证通过不代表可以接单。</view>
+      </block>
     </view>
 
     <view class="card" wx:if="{{cases.length > 0}}">

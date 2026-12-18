@@ -24,6 +24,8 @@ Tab 5 Me
 - Review
 - Child profiles
 - Reports/complaints
+- Publish tutoring demand (city, district, two-level grade picker with exact year, stage-linked subject picker, need <=1000 chars; 12h review notice)
+- My tutoring demands (status and review result)
 - Privacy/settings
 
 ## Provider pages
@@ -38,6 +40,7 @@ Tab 5 Me
 - Earnings (feature flag)
 - Reviews
 - Verification status
+- Published tutoring demands (approved student tutors or compliance-approved teachers only)
 - Chat
 - Settings
 

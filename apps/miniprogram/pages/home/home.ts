@@ -210,9 +210,9 @@ const pageOptions = {
     wx.switchTab({ url: '/pages/discover/discover' });
   },
 
-  /** V1 has no demand-posting API yet; this opens the tutor discovery list. */
+  /** V1 has no demand-posting API: explain that, never pretend the demand was sent. */
   onPublishDemand(): void {
-    wx.switchTab({ url: '/pages/discover/discover' });
+    navigateTo('/pages/demand/demand');
   },
 
   /** Change the guardian city in place; the profile page stores the same field. */

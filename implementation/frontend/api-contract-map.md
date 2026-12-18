@@ -111,6 +111,17 @@ DTO 与返回类型实际提取，未虚构任何接口。基线与版本：分�
 | GET | `/providers/:id/reviews?page&pageSize` | 公开 | `ProviderReviewsQueryDto` | `ProviderReviewListResponse`（双方用户 ID 脱敏） | `NOT_FOUND` | 导师详情评价 | 已实现 | `reviews-http.spec.ts` |
 | GET | `/providers/:id/availability` | 公开（可选 JWT） | — | `AvailabilityListResponse` | `NOT_FOUND` | 预约选时段 | 已实现 | `availability-http.spec.ts` |
 
+## 5.1 Tutoring demands（家长发单 / 审核后可见）
+
+| Method | Endpoint | Auth | Request | Response | Errors | 前端页面 | 状态 | 测试 |
+|---|---|---|---|---|---|---|---|---|
+| POST | `/demands` | JWT（PARENT，幂等） | `CreateDemandDto{cityCode,district,gradeCode,subjectCode,description<=1000}`（服务端推导 `gradeBand` 并校验科目） | `DemandResponse`（201，`PENDING_REVIEW`，含 `gradeCode`） | `VALIDATION_ERROR`、`FORBIDDEN`、`IDEMPOTENCY_CONFLICT` | 小程序「发布家教需求」 | 已实现 | `demand.service.spec.ts` |
+| GET | `/demands/mine` | JWT（PARENT） | `DemandListQueryDto` | `DemandListResponse` | `FORBIDDEN` | 小程序「我的家教需求」 | 已实现 | `demand.service.spec.ts` |
+| GET | `/demands` | JWT（已审核导师） | `DemandListQueryDto` | `PublishedDemandListResponse`（仅 `APPROVED`） | `FORBIDDEN` | 导师端「家教需求」 | 已实现 | `demand.service.spec.ts` |
+| GET | `/admin/demands` | ADMIN/OPS | `AdminDemandQueueQueryDto` | `AdminDemandListResponse`（按 `reviewDueAt`） | `FORBIDDEN` | 后台「家教需求」 | 已实现 | `client.test.ts` |
+| POST | `/admin/demands/:id/approve` | ADMIN/OPS | `DemandDecisionDto{reasonCode,notes?}` | `DemandResponse`（200，审计） | `NOT_FOUND`、`VALIDATION_ERROR` | 后台审核 | 已实现 | `demand.service.spec.ts` |
+| POST | `/admin/demands/:id/reject` | ADMIN/OPS | `DemandDecisionDto{reasonCode,notes?}` | `DemandResponse`（200，审计） | `NOT_FOUND`、`VALIDATION_ERROR` | 后台审核 | 已实现 | `demand.service.spec.ts` |
+
 ## 6. Service Catalog（导师自有服务）
 
 | Method | Endpoint | Auth | Request | Response | Errors | 前端页面 | 状态 | 测试 |

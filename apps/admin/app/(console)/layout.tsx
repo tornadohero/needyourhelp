@@ -9,6 +9,8 @@ const LINKS = [
   { href: '/dashboard', label: '概览' },
   { href: '/providers', label: '商家审核' },
   { href: '/verifications', label: '验证队列' },
+  { href: '/compliance', label: '教师合规' },
+  { href: '/demands', label: '家教需求' },
   { href: '/orders', label: '订单' },
   { href: '/users', label: '用户与角色' },
   { href: '/audit', label: '审计日志' },

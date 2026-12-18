@@ -39,6 +39,8 @@ describe('ROUTES', () => {
     expect(ROUTES.conversationWithProvider).toBe(ENDPOINTS.conversationWithProvider);
     expect(ROUTES.conversationDetail).toBe(ENDPOINTS.conversationDetail);
     expect(ROUTES.conversationMessages).toBe(ENDPOINTS.conversationMessages);
+    expect(ROUTES.demands).toBe(ENDPOINTS.demands);
+    expect(ROUTES.demandMine).toBe(ENDPOINTS.demandMine);
     expect(ROUTES.orders).toBe(ENDPOINTS.orders);
     expect(ROUTES.orderDetail).toBe(ENDPOINTS.orderDetail);
     expect(ROUTES.orderCancel).toBe(ENDPOINTS.orderCancel);

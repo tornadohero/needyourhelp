@@ -4,6 +4,7 @@ export * from './auth';
 export * from './availability';
 export * from './catalog';
 export * from './compliance';
+export * from './demand';
 export * from './discovery';
 export * from './endpoints';
 export * from './envelope';

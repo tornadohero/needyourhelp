@@ -41,6 +41,8 @@ interface MeData {
   /** Just a count here; the full history is one tap away. */
   activeConsentCount: number;
   editing: boolean;
+  /** Arrived from the identity gate: guide the user to finish the profile. */
+  onboarding: boolean;
   draftName: string;
   /** Stable code behind the Chinese picker label; empty means 不填写. */
   draftCity: string;
@@ -75,6 +77,7 @@ const pageOptions = {
     consents: [] as ConsentView[],
     activeConsentCount: 0,
     editing: false,
+    onboarding: false,
     draftName: '',
     draftCity: '',
     draftCityLabel: '不填写',
@@ -82,6 +85,10 @@ const pageOptions = {
     cityPickerIndex: 0,
     busy: false,
     notice: '',
+  },
+
+  onLoad(this: PageInstance, query: { onboarding?: string }): void {
+    this.setData({ onboarding: query?.onboarding === '1' });
   },
 
   async onShow(this: PageInstance): Promise<void> {
@@ -124,6 +131,9 @@ const pageOptions = {
         draftCity: city.code,
         draftCityLabel: city.label,
         cityPickerIndex: city.index,
+        ...(this.data.onboarding && !profile.hasGuardianDetails
+          ? { editing: true, notice: '请先完善家长资料，再开始使用。' }
+          : {}),
       });
     } catch (error) {
       this.setData({ loading: false, error: errorMessageOf(error) });
@@ -193,6 +203,7 @@ const pageOptions = {
       this.setData({
         busy: false,
         editing: false,
+        onboarding: false,
         profile,
         profileCityText: displayCity(profile),
         draftCity: city.code,
@@ -203,6 +214,10 @@ const pageOptions = {
     } catch (error) {
       this.setData({ busy: false, error: errorMessageOf(error) });
     }
+  },
+
+  onOpenMyDemands(this: PageInstance): void {
+    navigateTo('/pages/demand-list/demand-list');
   },
 
   /** The history and the withdrawal right live on their own screen. */

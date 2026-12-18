@@ -5,9 +5,10 @@ import type { SessionState } from './src/services/auth';
 /**
  * App bootstrap (T028).
  *
- * The mini program has no login screen: `wx.login()` runs on launch, the code is
- * exchanged once, and every screen reads the session from the shared context.
- * Nothing here decides who the user is — that is the server's answer
+ * `wx.login()` runs on launch, the code is exchanged once, and every screen
+ * reads the session from the shared context. The first-run page asks which
+ * identity the user is here as, but that choice is only an onboarding hint:
+ * nothing here grants a role — that is the server's answer
  * (`specs/07-permission-spec.md`, `AGENTS.md` §7).
  */
 type AppGlobalData = { globalData: { sessionState: SessionState } };

@@ -123,6 +123,59 @@ export async function decideVerification(
   }
 }
 
+/** Publish or reject a parent-authored demand. The server performs the audit. */
+export async function decideDemand(
+  demandId: string,
+  decision: 'approve' | 'reject',
+  reasonCode: string,
+): Promise<ActionResult> {
+  const code = reasonCode
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
+  if (!/^[A-Z0-9_]{2,64}$/.test(code)) {
+    return { ok: false, message: '请填写原因代码（大写字母、数字或下划线）。' };
+  }
+  try {
+    const client = await clientForSession();
+    if (client === null) {
+      return { ok: false, message: '请先登录。' };
+    }
+    await client.decideDemand(demandId, decision, { reasonCode: code });
+    return { ok: true, message: '审核决定已提交（已审计）。' };
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+/** Teacher compliance is a separate state; an identity certificate is not enough. */
+export type ComplianceDecision = 'start-review' | 'approve' | 'reject' | 'suspend';
+
+export async function decideCompliance(
+  capabilityId: string,
+  decision: ComplianceDecision,
+  reasonCode: string,
+): Promise<ActionResult> {
+  const code = reasonCode
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
+  if (!/^[A-Z0-9_]{2,64}$/.test(code)) {
+    return { ok: false, message: '请填写原因代码（大写字母、数字或下划线）。' };
+  }
+
+  try {
+    const client = await clientForSession();
+    if (client === null) {
+      return { ok: false, message: '请先登录。' };
+    }
+    await client.complianceDecision(capabilityId, decision, { reasonCode: code });
+    return { ok: true, message: '合规决定已提交（已审计）。' };
+  } catch (error) {
+    return failed(error);
+  }
+}
+
 /**
  * A short-lived URL for one document.
  *
@@ -306,6 +359,18 @@ export async function runCommand(formData: FormData): Promise<ActionResult> {
       return decideVerification(id, 'reject', text);
     case 'verification.document':
       return openDocument(id, text);
+    case 'demand.approve':
+      return decideDemand(id, 'approve', text);
+    case 'demand.reject':
+      return decideDemand(id, 'reject', text);
+    case 'compliance.start-review':
+      return decideCompliance(id, 'start-review', text);
+    case 'compliance.approve':
+      return decideCompliance(id, 'approve', text);
+    case 'compliance.reject':
+      return decideCompliance(id, 'reject', text);
+    case 'compliance.suspend':
+      return decideCompliance(id, 'suspend', text);
     case 'order.refund':
       return refundOrder(id, {
         reason: text || undefined,

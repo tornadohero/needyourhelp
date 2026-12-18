@@ -113,6 +113,32 @@ describe('verification queue', () => {
   });
 });
 
+describe('tutoring demands', () => {
+  it('lists the queue and posts an audited decision', async () => {
+    const { client, calls } = harness([ok({ items: [] }), ok({})]);
+
+    await client.demands({ status: 'PENDING_REVIEW' });
+    await client.decideDemand('demand-1', 'approve', { reasonCode: 'CONTENT_OK' });
+
+    expect(calls[0]?.url).toBe('http://api.test/api/v1/admin/demands?status=PENDING_REVIEW');
+    expect(calls[1]?.url).toBe('http://api.test/api/v1/admin/demands/demand-1/approve');
+    expect(JSON.parse(String(calls[1]?.body))).toEqual({ reasonCode: 'CONTENT_OK' });
+  });
+});
+
+describe('teacher compliance', () => {
+  it('lists the queue and posts a reason-coded decision', async () => {
+    const { client, calls } = harness([ok({ items: [] }), ok({})]);
+
+    await client.compliance({ limit: 50 });
+    await client.complianceDecision('cap-1', 'approve', { reasonCode: 'COMPLIANCE_OK' });
+
+    expect(calls[0]?.url).toBe('http://api.test/api/v1/admin/compliance?limit=50');
+    expect(calls[1]?.url).toBe('http://api.test/api/v1/admin/compliance/cap-1/approve');
+    expect(JSON.parse(String(calls[1]?.body))).toEqual({ reasonCode: 'COMPLIANCE_OK' });
+  });
+});
+
 describe('refunds', () => {
   it('carries an idempotency key so a double click refunds once', async () => {
     const { client, calls } = harness([ok({})]);

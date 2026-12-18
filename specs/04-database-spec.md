@@ -379,6 +379,30 @@ Notes:
 - config_json
 - updated_at
 
+### tutoring_demands
+
+| column | type | notes |
+| --- | --- | --- |
+| `id` | UUID | public identifier |
+| `parent_user_id` | UUID | author/owner; never exposed publicly |
+| `city_code` | text | existing city code |
+| `district` | text | plain district name, 1-64 chars; no public child data |
+| `grade_code` | text | exact year, e.g. `PRIMARY_3`/`JUNIOR_2`/`SENIOR_1`/`UNIVERSITY_4` |
+| `grade_band` | text | derived from `grade_code`: `PRIMARY`/`JUNIOR`/`SENIOR`/`UNIVERSITY` |
+| `subject_code` | text | allowed for the grade band; e.g. `MATH`, `CHINESE` |
+| `description` | text | <= 1000 characters |
+| `status` | text | `PENDING_REVIEW`/`APPROVED`/`REJECTED` |
+| `review_due_at` | timestamptz | creation time + 12h; no auto-approval |
+| `review_reason_code` | text | nullable, uppercase code |
+| `review_note` | text | nullable internal note |
+| `reviewed_at` | timestamptz | nullable |
+| `created_at` / `updated_at` | timestamptz | UTC |
+| `deleted_at` | timestamptz | nullable soft delete |
+
+Indexes: `(status, review_due_at)`, `(parent_user_id, created_at desc)`,
+`(city_code, subject_code, status, created_at desc)`,
+`(grade_code, subject_code, status, created_at desc)`.
+
 ## Deferred tables (V1.1+ / feature-flagged)
 
 These tables exist so every aggregate named in `specs/02-domain-model.md` has a database

@@ -39,6 +39,8 @@ interface ProviderDeskData {
   /** `false` until an application exists: then the form is the screen. */
   hasProvider: boolean;
   capabilities: { type: CapabilityTypeName; label: string; on: boolean }[];
+  /** Capability pre-selected by the identity gate; never a permission claim. */
+  preselectedCapability: CapabilityTypeName | '';
   publicName: string;
   headline: string;
   bio: string;
@@ -79,6 +81,7 @@ const pageOptions = {
     verifications: [] as VerificationRowView[],
     hasProvider: false,
     capabilities: CAPABILITIES.map((type) => ({ type, label: CAPABILITY_TEXTS[type], on: false })),
+    preselectedCapability: '',
     publicName: '',
     headline: '',
     bio: '',
@@ -96,7 +99,10 @@ const pageOptions = {
     })),
   },
 
-  onLoad(this: PageInstance): void {
+  onLoad(this: PageInstance, query: { capability?: string }): void {
+    const requested = String(query?.capability ?? '');
+    const capability = CAPABILITIES.find((type) => type === requested) ?? '';
+    this.setData({ preselectedCapability: capability });
     void this.load();
   },
 
@@ -106,12 +112,24 @@ const pageOptions = {
     // console does not fill with 404s on every visit.
     const hasProvider = await myProviderStatus(ensureContext()).catch(() => false);
     if (!hasProvider) {
+      const preselected = this.data.preselectedCapability;
       this.setData({
         loading: false,
         hasProvider: false,
         desk: null,
         verifications: [],
         error: '',
+        capabilities: CAPABILITIES.map((type) => ({
+          type,
+          label: CAPABILITY_TEXTS[type],
+          on: type === preselected,
+        })),
+        notice:
+          preselected === 'TEACHER'
+            ? '教师身份需提交资质与在职材料，并通过独立合规审核；审核前不可发布服务或接单。'
+            : preselected === ''
+              ? ''
+              : '提交申请后，请继续完成身份与学历材料。',
       });
       return;
     }
@@ -274,6 +292,11 @@ const pageOptions = {
 
   onOpenVerification(this: PageInstance): void {
     navigateTo('/pages/provider-verification/provider-verification');
+  },
+
+  /** The server gates this list on capability/compliance state. */
+  onOpenDemands(this: PageInstance): void {
+    navigateTo('/pages/provider-demands/provider-demands');
   },
 
   onOpenServices(this: PageInstance): void {

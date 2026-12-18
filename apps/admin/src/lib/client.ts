@@ -1,7 +1,10 @@
 import { ENDPOINTS } from '@mentor/api-contracts';
 import type {
   AdminAuditLogListResponse,
+  AdminComplianceItemResponse,
+  AdminComplianceQueueResponse,
   AdminDashboardCounts,
+  AdminDemandListResponse,
   AdminFeatureFlagListResponse,
   AdminFeatureFlagResponse,
   AdminOrderListResponse,
@@ -12,6 +15,7 @@ import type {
   AdminVerificationQueueResponse,
   ConsoleCredentialResponse,
   ConsoleCredentialRevocationResponse,
+  DemandResponse,
   LoginResponse,
   MeResponse,
   PlatformRuleListResponse,
@@ -62,6 +66,24 @@ export interface AdminClient {
   rejectProvider(providerId: string, reason: string): Promise<ProviderProfileResponse>;
   suspendProvider(providerId: string, reason: string): Promise<ProviderProfileResponse>;
   restoreProvider(providerId: string, reason: string): Promise<ProviderProfileResponse>;
+
+  compliance(query?: { status?: string; limit?: number }): Promise<AdminComplianceQueueResponse>;
+  complianceDecision(
+    capabilityId: string,
+    command: 'start-review' | 'approve' | 'reject' | 'suspend',
+    input: { reasonCode: string; notes?: string },
+  ): Promise<AdminComplianceItemResponse>;
+
+  demands(query?: {
+    status?: string;
+    page?: number;
+    pageSize?: number;
+  }): Promise<AdminDemandListResponse>;
+  decideDemand(
+    demandId: string,
+    command: 'approve' | 'reject',
+    input: { reasonCode: string; notes?: string },
+  ): Promise<DemandResponse>;
 
   verifications(query?: {
     status?: string;
@@ -186,6 +208,24 @@ export function createAdminClient(options: AdminClientOptions): AdminClient {
         method: 'POST',
         params: { id: providerId },
         body: { reason },
+      }),
+
+    compliance: (query) =>
+      call<AdminComplianceQueueResponse>({ path: ENDPOINTS.adminCompliance, query }),
+    complianceDecision: (capabilityId, command, input) =>
+      call<AdminComplianceItemResponse>({
+        path: `${ENDPOINTS.adminCompliance}/${capabilityId}/${command}`,
+        method: 'POST',
+        body: input,
+      }),
+
+    demands: (query) => call<AdminDemandListResponse>({ path: ENDPOINTS.adminDemands, query }),
+    decideDemand: (demandId, command, input) =>
+      call<DemandResponse>({
+        path: command === 'approve' ? ENDPOINTS.adminDemandApprove : ENDPOINTS.adminDemandReject,
+        method: 'POST',
+        params: { id: demandId },
+        body: input,
       }),
 
     verifications: (query) =>

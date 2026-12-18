@@ -44,7 +44,7 @@
         <view class="banner-btn" bindtap="onOpenDiscover">立即找老师 →</view>
         <view class="banner-btn ghost" bindtap="onPublishDemand">发布家教需求</view>
       </view>
-      <view class="banner-note">家教需求发布暂未开放；当前可通过“找老师”直接筛选联系。</view>
+      <view class="banner-note">发布后平台将在 12 小时内审核并告知结果，通过后导师端可见。</view>
     </view>
 
     <view class="section">

@@ -36,6 +36,7 @@
       提交审核
     </button>
     <button class="button" bindtap="onOpenVerification">身份与学历验证</button>
+    <button class="button" bindtap="onOpenDemands">查看家教需求</button>
 
     <block wx:if="{{editing}}">
       <view class="card">

@@ -1,5 +1,7 @@
 import type {
+  AdminComplianceItemResponse,
   AdminDashboardCounts,
+  AdminDemandResponse,
   AdminOrderListItemResponse,
   AdminProviderListItemResponse,
   AdminUserResponse,
@@ -12,7 +14,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   auditRow,
+  complianceRow,
   dashboardCards,
+  demandRow,
   formatBps,
   formatMoney,
   orderRow,
@@ -158,6 +162,57 @@ describe('verificationRow', () => {
 
   it('stops offering a decision once the case is decided', () => {
     expect(verificationRow({ ...verificationCase(), status: 'APPROVED' }).decidable).toBe(false);
+  });
+});
+
+describe('demandRow', () => {
+  it('shows the parent-facing need in Chinese and keeps review state internal', () => {
+    const item: AdminDemandResponse = {
+      id: 'demand-1',
+      cityCode: 'BEIJING',
+      district: '海淀',
+      gradeBand: 'JUNIOR',
+      gradeCode: 'JUNIOR_2',
+      subjectCode: 'MATH',
+      description: '数学基础提升',
+      status: 'PENDING_REVIEW',
+      reviewDueAt: '2026-12-18T12:00:00.000Z',
+      reviewReasonCode: null,
+      reviewedAt: null,
+      createdAt: '2026-12-18T00:00:00.000Z',
+      parentDisplayName: '王家长',
+      reviewNote: null,
+      deletedAt: null,
+    };
+    const row = demandRow(item);
+    expect(row.gradeText).toBe('初二');
+    expect(row.subjectText).toBe('数学');
+    expect(row.statusText).toBe('待审核');
+  });
+});
+
+describe('complianceRow', () => {
+  function teacher(
+    overrides: Partial<AdminComplianceItemResponse> = {},
+  ): AdminComplianceItemResponse {
+    return {
+      capabilityId: 'cap-1',
+      providerId: 'provider-1',
+      providerName: '王老师',
+      capabilityType: 'TEACHER',
+      complianceStatus: 'PENDING',
+      restriction: null,
+      updatedAt: '2026-12-01T00:00:00.000Z',
+      ...overrides,
+    };
+  }
+
+  it('names the state and only offers decisions the state allows', () => {
+    const row = complianceRow(teacher());
+    expect(row.statusText).toBe('待审核');
+    expect(row.canStartReview).toBe(true);
+    expect(row.canApprove).toBe(true);
+    expect(complianceRow(teacher({ complianceStatus: 'APPROVED' })).canSuspend).toBe(true);
   });
 });
 

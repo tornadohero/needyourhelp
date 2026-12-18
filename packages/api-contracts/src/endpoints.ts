@@ -40,6 +40,11 @@ export const ENDPOINTS = {
   /** Open (or reopen) an inquiry with a discoverable tutor. */
   conversationWithProvider: '/conversations/with-provider',
   conversationDetail: '/conversations/:id',
+  demands: '/demands',
+  demandMine: '/demands/mine',
+  adminDemands: '/admin/demands',
+  adminDemandApprove: '/admin/demands/:id/approve',
+  adminDemandReject: '/admin/demands/:id/reject',
   orders: '/orders',
   orderDetail: '/orders/:id',
   /** Commands, never a status write (`specs/06`): cancel is the buyer's one. */

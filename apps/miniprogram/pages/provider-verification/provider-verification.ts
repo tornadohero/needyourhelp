@@ -2,8 +2,15 @@ import { ensureContext } from '../../src/app-context';
 import type { MentorContext } from '../../src/app-context';
 import type { VerificationTypeName } from '@mentor/api-contracts';
 import { errorMessageOf } from '../../src/core/errors';
+import { IDENTITY_KEY, normalizeIdentity } from '../../src/core/identity';
 import type { VerificationRowView } from '../../src/core/provider-desk';
-import { chooseDocument, putBinary, readFileBytes, showToast } from '../../src/platform/wechat';
+import {
+  chooseDocument,
+  putBinary,
+  readFileBytes,
+  readStored,
+  showToast,
+} from '../../src/platform/wechat';
 import { myVerification } from '../../src/services/provider-desk';
 import { submitEvidence } from '../../src/services/verification';
 
@@ -25,6 +32,7 @@ interface ProviderVerificationData {
   error: string;
   notice: string;
   cases: VerificationRowView[];
+  isTeacher: boolean;
 }
 
 type PageInstance = WechatMiniprogram.Page.Instance<
@@ -36,9 +44,10 @@ type PageInstance = WechatMiniprogram.Page.Instance<
 };
 
 /** Which evidence a case of each type needs. */
-const DOCUMENT_TYPE: Record<string, 'ID_CARD' | 'DIPLOMA'> = {
+const DOCUMENT_TYPE: Record<string, 'ID_CARD' | 'DIPLOMA' | 'TEACHER_CERTIFICATE'> = {
   IDENTITY: 'ID_CARD',
   EDUCATION: 'DIPLOMA',
+  TEACHER_COMPLIANCE: 'TEACHER_CERTIFICATE',
 };
 
 const pageOptions = {
@@ -48,9 +57,14 @@ const pageOptions = {
     error: '',
     notice: '',
     cases: [] as VerificationRowView[],
+    isTeacher: false,
   },
 
   onLoad(this: PageInstance): void {
+    // A local hint only: it shows the extra material entry, never grants the
+    // teacher capability. The server still owns compliance state.
+    const identity = normalizeIdentity(readStored<unknown>(IDENTITY_KEY));
+    this.setData({ isTeacher: identity === 'teacher' });
     void this.load();
   },
 

@@ -22,6 +22,13 @@
 - Finance cannot read raw identity documents unless explicitly granted.
 - Moderator sees minimum data needed for a report.
 - No role can export all child data by default.
+- Only a PARENT can create a tutoring demand; the author owns it even if the
+  account also holds other roles.
+- A demand is readable by its author and by admins only while pending/rejected.
+- A published demand is readable only by an approved student tutor or an
+  approved teacher; teacher restrictions still apply.
+- A published demand exposes city/district, grade band, subject and the parent's
+  written need, never the parent identity or any child profile.
 
 ## Field-level privacy
 
